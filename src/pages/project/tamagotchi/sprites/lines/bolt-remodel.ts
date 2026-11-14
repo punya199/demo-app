@@ -10,11 +10,12 @@ import { ADV_SPRITE, type AdvPart, box, type IAdvExtra } from './adventure'
 // their wings (FLY), the cloud floats (BLOB), the cat, the foxes and the awakened beast walk (QUAD). Glows
 // are given on the bitmap grid and moved onto the sprite grid here.
 
-interface IBoltExtra extends IAdvExtra {
-  aura?: IAura
+// A remodelled form's extras: ADV_SPRITE's, plus an aura placed at the sprite's feet.
+export interface IRemodelExtra extends IAdvExtra {
+  aura?: Omit<IAura, 'x' | 'y'> & Partial<Pick<IAura, 'x' | 'y'>>
 }
 
-const NEW_BOLT: Record<string, [IRig, AdvPart[], IBoltExtra]> = {
+const NEW_BOLT: Record<string, [IRig, AdvPart[], IRemodelExtra]> = {
   tbird: [
     FLY,
     [

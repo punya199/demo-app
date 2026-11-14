@@ -6,13 +6,15 @@
 /* eslint-disable */
 const fs=require('fs'),path=require('path');
 const dir=process.argv[2]||path.join(__dirname,'../../docs/tamagotchi/prototypes/monster-arena');
-const files=['engine.js','sprites/fire.js','sprites/water.js','sprites/leaf.js','sprites/raid-bitmaps.js','sprites/raid.js','sprites/adventure-bitmaps.js','sprites/adventure.js','sprites/hybrid-bitmaps.js','sprites/hybrid.js','sprites/earth.js','sprites/bolt.js','sprites/bolt-new-bitmaps.js','sprites/bolt-new.js','sprites/holy.js','sprites/dark.js','sprites/shadow.js'];
+const files=['engine.js','sprites/fire.js','sprites/water.js','sprites/leaf.js','sprites/raid-bitmaps.js','sprites/raid.js','sprites/adventure-bitmaps.js','sprites/adventure.js','sprites/hybrid-bitmaps.js','sprites/hybrid.js','sprites/earth.js','sprites/bolt.js','sprites/bolt-new-bitmaps.js','sprites/bolt-new.js','sprites/holy.js','sprites/dark.js','sprites/shadow.js','sprites/shadow-new-bitmaps.js','sprites/shadow-new.js'];
 const core=fs.readFileSync(path.join(dir,'js/core.js'),'utf8');
 const animSrc=core.slice(core.indexOf('const lerp ='), core.indexOf('const SHADOW_IDS'));
 let captured=null;
 const document={createElement:()=>({getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:(img)=>{captured=captured||img.data},drawImage(){},fillRect(){}})})};
 const window={matchMedia:()=>({matches:false})};
-let code=files.map(f=>fs.readFileSync(path.join(dir,'js',f),'utf8').replace("'use strict'",'')).join('\n')+'\n'+animSrc+'\nmodule.exports={SPRITES,ANIM,Spr,scalePose,fullPose};';
+// The awakened lightning form's frame-by-frame trial (FRAME_SPRITE, bolt-frames.js) is prototype-only until the owner
+// approves it; the game still draws the cut-part version, so the override is left out here.
+let code=files.map(f=>fs.readFileSync(path.join(dir,'js',f),'utf8').replace("'use strict'",'').replace(/\nSPRITES\.bfused = FRAME_SPRITE\([\s\S]*?\n\}\)\n/,'\n')).join('\n')+'\n'+animSrc+'\nmodule.exports={SPRITES,ANIM,Spr,scalePose,fullPose};';
 const m={exports:{}};new Function('module','require','document','window',code)(m,require,document,window);
 const {SPRITES,ANIM,Spr,scalePose,fullPose}=m.exports;
 const fnv=(h,v)=>Math.imul(h^v,16777619)>>>0;

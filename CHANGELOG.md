@@ -1,3 +1,10 @@
+# [1.86.0](https://github.com/punya199/demo-app/compare/v1.85.0...v1.86.0) (2026-12-02)
+
+
+### Update
+
+* show house-rent upload card in view mode without prev-month picker ([2efb651](https://github.com/punya199/demo-app/commit/2efb651b8c25b65e722c2d87cb5c40067d3d80bb))
+
 # [1.85.0](https://github.com/punya199/demo-app/compare/v1.84.0...v1.85.0) (2026-12-02)
 
 

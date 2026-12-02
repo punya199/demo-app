@@ -4,6 +4,7 @@ import { apiClient } from '../../utils/api-client'
 export interface IAuthConfig {
   passwordLoginEnabled: boolean
   googleLoginEnabled: boolean
+  lineLoginEnabled: boolean
 }
 
 // Public endpoint, so it is safe on the login screen. Cached for the session: a super admin can

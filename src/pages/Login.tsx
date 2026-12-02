@@ -3,6 +3,7 @@ import { get } from 'lodash'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { GoogleSignInButton } from '../components/GoogleSignInButton'
+import { LineSignInButton } from '../components/LineSignInButton'
 import { TypingAnimation } from '../components/magicui/typing-animation'
 import { appPath } from '../config/app-paths'
 import { useGetMe } from '../service'
@@ -22,6 +23,9 @@ const Login = () => {
   // Same idea, opposite fallback: hidden while loading, shown if the config call fails (the
   // server answers 403 itself when Google is off).
   const showGoogleButton = isConfigError || authConfig?.googleLoginEnabled === true
+
+  // The button also hides itself while VITE_LINE_CHANNEL_ID is empty.
+  const showLineButton = isConfigError || authConfig?.lineLoginEnabled === true
 
   const { mutate: googleLogin } = useGoogleLogin()
 
@@ -54,6 +58,11 @@ const Login = () => {
                 )
               }
             />
+          </div>
+        )}
+        {showLineButton && (
+          <div className="mt-3 flex flex-col items-center gap-2">
+            <LineSignInButton />
           </div>
         )}
       </div>

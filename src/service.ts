@@ -51,6 +51,8 @@ export interface IUser {
   // Only on the admin users list (GET /users).
   googleLinked?: boolean
   googleEmail?: string | null
+  lineLinked?: boolean
+  lineEmail?: string | null
 }
 
 export interface IGetUsersResponse {

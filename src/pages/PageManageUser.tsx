@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom'
 import { appPath } from '../config/app-paths'
 import { EditUserModal } from './manage-user/EditUserModal'
 import { GoogleLinkTag } from './manage-user/GoogleLinkTag'
+import { LineLinkTag } from './manage-user/LineLinkTag'
 import { EnumUserStatus, IUser, useGetMe, UserRole } from '../service'
 import { useDeleteUser, useGetUsers } from '../services/user/user.query'
 import { checkRole, getDisplayName } from '../utils/helper'
@@ -116,6 +117,12 @@ const PageManageUser = () => {
       render: (_, record) => (
         <GoogleLinkTag linked={record.googleLinked} email={record.googleEmail} />
       ),
+    },
+    {
+      title: 'LINE',
+      dataIndex: 'lineEmail',
+      key: 'line',
+      render: (_, record) => <LineLinkTag linked={record.lineLinked} email={record.lineEmail} />,
     },
     {
       title: 'Action',

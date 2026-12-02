@@ -1,3 +1,10 @@
+# [1.82.0](https://github.com/punya199/demo-app/compare/v1.81.0...v1.82.0) (2026-12-02)
+
+
+### New
+
+* Account page to link Google and Google button on login ([05eeacc](https://github.com/punya199/demo-app/commit/05eeaccf5993734ef93a62178496b1045b485b6b))
+
 # [1.81.0](https://github.com/punya199/demo-app/compare/v1.80.0...v1.81.0) (2026-12-02)
 
 

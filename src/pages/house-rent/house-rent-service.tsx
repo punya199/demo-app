@@ -102,6 +102,19 @@ export const useGetHouseRent = (houseRentId?: string) => {
   })
 }
 
+export const useGetPrevRentOptions = (houseRentId?: string) => {
+  return useQuery({
+    queryKey: ['house-rents', houseRentId, 'prev-rent-options'],
+    queryFn: async () => {
+      const { data } = await apiClient.get<{
+        options: { value: string; label: string; attachments: IHouseRentAttachmentData[] }[]
+      }>(`/house-rents/${houseRentId}/prev-rent-options`)
+      return data.options
+    },
+    enabled: !!houseRentId,
+  })
+}
+
 export const useCreateHouseRent = () => {
   const queryClient = useQueryClient()
   return useMutation({

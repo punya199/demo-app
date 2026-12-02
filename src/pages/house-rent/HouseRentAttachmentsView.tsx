@@ -7,6 +7,7 @@ import { AppUploadFiles } from '../../components/AppUploadFiles'
 import { IHouseRentFormValues } from './house-rent-interface'
 
 const GENERAL = 'general'
+const PREV_MONTH = 'prev-month'
 
 // Read-only view of every attachment: general files, then one group per month.
 export const HouseRentAttachmentsView = () => {
@@ -17,13 +18,19 @@ export const HouseRentAttachmentsView = () => {
   const [filter, setFilter] = useState<string>()
 
   const groups = useMemo(() => {
+    // 'prev-month' = month before the latest rent row; no match -> empty state
+    const latest = sortBy(rents ?? [], (rent) => dayjs(rent.month).valueOf()).at(-1)
+    const prevId = rents?.find((rent) =>
+      dayjs(rent.month).isSame(dayjs(latest?.month).subtract(1, 'month'), 'month')
+    )?.id
+    const key = filter === PREV_MONTH ? (prevId ?? PREV_MONTH) : filter
     const monthly = sortBy(rents ?? [], (rent) => dayjs(rent.month).valueOf()).map((rent) => ({
       key: rent.id ?? '',
       label: dayjs(rent.month).format('MM/YYYY'),
       files: rent.files ?? [],
     }))
     return [{ key: GENERAL, label: 'ทั่วไป', files: attachments ?? [] }, ...monthly].filter(
-      (group) => group.files.length && (!filter || group.key === filter)
+      (group) => group.files.length && (!key || group.key === key)
     )
   }, [rents, attachments, filter])
 
@@ -38,6 +45,7 @@ export const HouseRentAttachmentsView = () => {
         onChange={setFilter}
         options={[
           { value: GENERAL, label: 'ทั่วไป' },
+          { value: PREV_MONTH, label: 'เดือนที่แล้ว' },
           ...(rents ?? []).map((rent) => ({
             value: rent.id,
             label: dayjs(rent.month).format('MM/YYYY'),

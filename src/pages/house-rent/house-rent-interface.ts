@@ -51,6 +51,7 @@ export interface ISaveHouseRentParams {
     unit: number
   }
   attachmentIds: string[]
+  prevRentDetailId?: string | null // earlier month whose files the form shows
 }
 export interface IHouseRentFormValues extends Omit<ISaveHouseRentParams, 'attachmentIds'> {
   attachments: UploadFile[]

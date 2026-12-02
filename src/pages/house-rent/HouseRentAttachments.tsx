@@ -3,7 +3,9 @@ import dayjs from 'dayjs'
 import { useState } from 'react'
 
 import { AppUploadFiles } from '../../components/AppUploadFiles'
+import { mapAttachmentToUploadFile } from './house-rent-helper'
 import { IHouseRentFormValues } from './house-rent-interface'
+import { useGetPrevRentOptions } from './house-rent-service'
 
 const monthLabel = (month: unknown) => dayjs(month as string).format('MM/YYYY')
 
@@ -15,6 +17,11 @@ export const HouseRentAttachments = () => {
   const [rentId, setRentId] = useState<string>()
 
   const rentIndex = rents?.findIndex((rent) => rent.id === rentId) ?? -1
+  const prevRentId = Form.useWatch('prevRentDetailId', form)
+  const { data: prevRentOptions } = useGetPrevRentOptions(Form.useWatch('id', form))
+  const prevFiles = prevRentOptions
+    ?.find((option) => option.value === prevRentId)
+    ?.attachments.map(mapAttachmentToUploadFile)
 
   return (
     <Card size={md ? 'default' : 'small'}>
@@ -42,6 +49,16 @@ export const HouseRentAttachments = () => {
           )}
         </Col>
       </Row>
+      <Typography.Text strong>ดูไฟล์จากเดือนก่อนหน้า</Typography.Text>
+      <Form.Item name="prevRentDetailId" className="mt-1">
+        <Select
+          allowClear
+          className="w-full md:w-60"
+          placeholder="เลือกเดือนที่ต้องการดูไฟล์"
+          options={prevRentOptions?.map(({ value, label }) => ({ value, label }))}
+        />
+      </Form.Item>
+      {prevFiles && <AppUploadFiles value={prevFiles} disabled />}
     </Card>
   )
 }

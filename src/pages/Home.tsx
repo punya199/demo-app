@@ -2,7 +2,6 @@ import {
   CalculatorOutlined,
   HomeOutlined,
   PlaySquareOutlined,
-  SettingOutlined,
   TeamOutlined,
   WalletOutlined,
 } from '@ant-design/icons'
@@ -69,12 +68,6 @@ const Home = () => {
       title: 'Manage User',
       icon: <TeamOutlined />,
       path: appPath.manageUser(),
-      visible: isSuperAdmin,
-    },
-    {
-      title: 'App Config',
-      icon: <SettingOutlined />,
-      path: appPath.appConfigs(),
       visible: isSuperAdmin,
     },
     {

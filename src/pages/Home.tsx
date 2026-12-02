@@ -62,7 +62,7 @@ const Home = () => {
       title: 'House Rent',
       icon: <HomeOutlined />,
       path: appPath.houseRent(),
-      visible: isSuperAdmin && houseRentAllowed,
+      visible: houseRentAllowed,
     },
     {
       title: 'Manage User',

@@ -100,19 +100,19 @@ const Navbar = () => {
             import('../pages/voting/PageVoting')
           },
         },
+        menuHouseRentAllowed && {
+          key: 'sub3',
+          label: 'House Rent',
+          onClick: () => {
+            navigate(appPath.houseRent())
+            onClose()
+          },
+          onMouseEnter: () => {
+            import('../pages/house-rent/PageHouseRent')
+          },
+        },
         ...(checkRole(UserRole.SUPER_ADMIN, user?.user?.role)
           ? [
-              menuHouseRentAllowed && {
-                key: 'sub3',
-                label: 'House Rent',
-                onClick: () => {
-                  navigate(appPath.houseRent())
-                  onClose()
-                },
-                onMouseEnter: () => {
-                  import('../pages/house-rent/PageHouseRent')
-                },
-              },
               {
                 key: 'sub4',
                 label: 'Manage User',

@@ -1,3 +1,10 @@
+# [1.78.0](https://github.com/punya199/demo-app/compare/v1.77.0...v1.78.0) (2026-12-02)
+
+
+### New
+
+* pick a month of another house rent to view its files ([6b96c40](https://github.com/punya199/demo-app/commit/6b96c40ea2fc39561f2ad77d1d07bac66dc68604))
+
 # [1.77.0](https://github.com/punya199/demo-app/compare/v1.76.0...v1.77.0) (2026-11-13)
 
 

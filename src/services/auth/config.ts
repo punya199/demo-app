@@ -5,8 +5,8 @@ export interface IAuthConfig {
   passwordLoginEnabled: boolean
 }
 
-// Public endpoint, so it is safe on the login screen. Cached for the session: the switch only
-// changes with a backend restart.
+// Public endpoint, so it is safe on the login screen. Cached for the session: a super admin can
+// change the switch (see /app-configs), and the next page load picks it up.
 export const useAuthConfig = () =>
   useQuery({
     queryKey: ['auth', 'config'],

@@ -37,6 +37,7 @@ export const appPath = {
   houseRentSummary: generatePath<{ param: { houseRentId: string } }>(
     '/house-rent/:houseRentId/summary'
   ),
+  appConfigs: generatePath('/app-configs'),
   manageUser: generatePath('/manage-user'),
   manageUserDetail: generatePath<{ param: { userId: string } }>('/manage-user/:userId'),
   paojiaoLedgerEntries: generatePath('/paojiao-ledger/entries'),

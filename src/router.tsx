@@ -20,6 +20,7 @@ const RootLayout = lazy(() => import('./layouts/RootLayout'))
 const Home = lazy(() => import('./pages/Home'))
 const Login = lazy(() => import('./pages/Login'))
 const PageManageUserDetail = lazy(() => import('./pages/manage-user/PageManageUserDetail'))
+const PageAppConfigs = lazy(() => import('./pages/app-config/PageAppConfigs'))
 const PageManageUser = lazy(() => import('./pages/PageManageUser'))
 const PageAdminLogin = lazy(() => import('./pages/PageAdminLogin'))
 const PageAccount = lazy(() => import('./pages/account/PageAccount'))
@@ -221,6 +222,10 @@ export const router = createBrowserRouter([
       {
         path: appPath.manageUserDetail(),
         element: <PageManageUserDetail />,
+      },
+      {
+        path: appPath.appConfigs(),
+        element: <PageAppConfigs />,
       },
       {
         path: appPath.manageUser(),

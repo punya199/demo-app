@@ -3,6 +3,7 @@ import { createBrowserRouter } from 'react-router'
 import { appPath } from './config/app-paths'
 
 import { Authorize } from './components/Authorize'
+import { UserRole } from './service'
 import { EnumPermissionFeatureName } from './services/permission/permission.params'
 
 const Pnotfound = lazy(() => import('./layouts/Pnotfound'))
@@ -15,6 +16,9 @@ const PaojiaoLedgerShell = lazy(() =>
   import('./pages/project/paojiao-ledger/PaojiaoLedgerShell').then((module) => ({
     default: module.PaojiaoLedgerShell,
   }))
+)
+const RequireRole = lazy(() =>
+  import('./components/RequireRole').then((module) => ({ default: module.RequireRole }))
 )
 const RootLayout = lazy(() => import('./layouts/RootLayout'))
 const Home = lazy(() => import('./pages/Home'))
@@ -225,7 +229,11 @@ export const router = createBrowserRouter([
       },
       {
         path: appPath.appConfigs(),
-        element: <PageAppConfigs />,
+        element: (
+          <RequireRole role={UserRole.SUPER_ADMIN}>
+            <PageAppConfigs />
+          </RequireRole>
+        ),
       },
       {
         path: appPath.manageUser(),

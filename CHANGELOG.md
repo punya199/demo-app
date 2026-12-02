@@ -1,3 +1,15 @@
+# [1.88.0](https://github.com/punya199/demo-app/compare/v1.87.0...v1.88.0) (2026-12-02)
+
+
+### New
+
+* add App Config page for super admins ([df3a00e](https://github.com/punya199/demo-app/commit/df3a00e3d8bd2e3bca459cd51e1fab0b4cbce3d5))
+* hide Google sign-in and linking when the backend switches it off ([1f5330e](https://github.com/punya199/demo-app/commit/1f5330e3bed0152336d70ae6c681ca798428ec5a))
+
+### Update
+
+* guard the App Config route by role before the page mounts ([3cb3b97](https://github.com/punya199/demo-app/commit/3cb3b973ff4415a617c48ca8e0c9133394195251))
+
 # [1.87.0](https://github.com/punya199/demo-app/compare/v1.86.0...v1.87.0) (2026-12-02)
 
 

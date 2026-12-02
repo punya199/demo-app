@@ -3,7 +3,7 @@ import { to } from 'await-to-js'
 import axios, { AxiosError } from 'axios'
 import { get } from 'lodash'
 import { appConfig } from '../config/app-config'
-import { appPath } from '../config/app-paths'
+import { appPath, isLoginPath } from '../config/app-paths'
 import { localStorageHelper } from './local-storage-helper'
 
 const REFRESH_TOKEN = `auth/refresh-token`
@@ -93,7 +93,7 @@ export const callRefreshToken = async (error: AxiosError) => {
         //   set(debugLog, 'response.config', refreshTokenResponse?.config)
         // }
 
-        const redirect = window.location.pathname !== appPath.login()
+        const redirect = !isLoginPath(window.location.pathname)
 
         if (refreshTokenError) {
           if (redirect) {

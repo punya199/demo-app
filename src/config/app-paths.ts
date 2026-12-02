@@ -25,7 +25,7 @@ export const appPath = {
   checkBillPageSave: generatePath<{ param: { billId: number } }>('/check-bill/:billId/view'),
   login: generatePath('/login'),
   account: generatePath('/account'),
-  register: generatePath('/register'),
+  adminLogin: generatePath('/login/admin'),
   houseRent: generatePath('/house-rent'),
   houseRentCreate: generatePath('/house-rent/create'),
   houseRentOverview: generatePath('/house-rent/overview'),
@@ -48,3 +48,8 @@ export const appPath = {
   votingEdit: generatePath<{ param: { pollId: string } }>('/voting/:pollId/edit'),
   voteBySlug: generatePath<{ param: { slug: string } }>(VOTE_ROUTE_TEMPLATE),
 }
+
+// Pages a logged-out visitor is meant to see: a failed session refresh must not bounce them
+// back to /login from here (the super admin break-glass page would be unreachable).
+export const isLoginPath = (pathname: string) =>
+  pathname === appPath.login() || pathname === appPath.adminLogin()

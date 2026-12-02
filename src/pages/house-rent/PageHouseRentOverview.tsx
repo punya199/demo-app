@@ -17,7 +17,7 @@ import {
 import { appPath } from '../../config/app-paths'
 import { LoadingSpin } from '../../layouts/LoadingSpin'
 import { IUser } from '../../service'
-import { getDisplayName } from '../../utils/helper'
+import { getDisplayName, randomColor } from '../../utils/helper'
 import { sortOverviewByMonth } from './house-rent-helper'
 import {
   IGetHouseRentOverviewData,
@@ -26,25 +26,6 @@ import {
   useGetHouseRentOverview,
   useGetHouseRentUserList,
 } from './house-rent-service'
-
-function stringToHash(str: string) {
-  let hash = 0
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash)
-  }
-  return hash
-}
-
-function hashToHsl(hash: number) {
-  const hue = hash % 360
-  const saturation = 100
-  const lightness = 50
-  return `hsl(${hue}, ${saturation}%, ${lightness}%)`
-}
-
-const randomColor = (username: string) => {
-  return hashToHsl(stringToHash(username))
-}
 
 type IOverviewChartProps = {
   title: string

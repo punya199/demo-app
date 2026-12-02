@@ -1,0 +1,14 @@
+import { describe, expect, it } from 'vitest'
+import { isLoginPath } from './app-paths'
+
+describe('isLoginPath', () => {
+  it('is true for the login screen and the super admin break-glass page', () => {
+    expect(isLoginPath('/login')).toBe(true)
+    expect(isLoginPath('/login/admin')).toBe(true)
+  })
+
+  it('is false for other pages', () => {
+    expect(isLoginPath('/')).toBe(false)
+    expect(isLoginPath('/account')).toBe(false)
+  })
+})

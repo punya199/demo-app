@@ -48,3 +48,8 @@ export const appPath = {
   votingEdit: generatePath<{ param: { pollId: string } }>('/voting/:pollId/edit'),
   voteBySlug: generatePath<{ param: { slug: string } }>(VOTE_ROUTE_TEMPLATE),
 }
+
+// Pages a logged-out visitor is meant to see: a failed session refresh must not bounce them
+// back to /login from here (the super admin break-glass page would be unreachable).
+export const isLoginPath = (pathname: string) =>
+  pathname === appPath.login() || pathname === appPath.adminLogin()

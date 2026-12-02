@@ -96,3 +96,16 @@ export const useEditUserPermissions = (userId: string) => {
     },
   })
 }
+
+export const useUpdateNickname = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (params: { nickname: string }) => {
+      const { data } = await apiClient.put<{ nickname: string }>(`/users/me/nickname`, params)
+      return data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] })
+    },
+  })
+}

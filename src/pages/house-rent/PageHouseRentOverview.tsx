@@ -18,6 +18,7 @@ import {
 import { appPath } from '../../config/app-paths'
 import { LoadingSpin } from '../../layouts/LoadingSpin'
 import { IUser } from '../../service'
+import { getDisplayName } from '../../utils/helper'
 import {
   IGetHouseRentOverviewData,
   IGetHouseRentOverviewMemberData,
@@ -50,7 +51,7 @@ type IOverviewChartProps = {
   data: IGetHouseRentOverviewResponse['data']
 } & (
   | {
-      chartMemberKey: NestedPaths<IGetHouseRentOverviewMemberData>
+      chartMemberKey: NestedPaths<Omit<IGetHouseRentOverviewMemberData, 'nickname'>>
     }
   | {
       chartKeys: {
@@ -94,7 +95,7 @@ const OverviewChart = (props: IOverviewChartProps) => {
       return chain(data ?? [])
         .transform((acc: Record<string, string>, cur) => {
           Object.entries(cur.members).forEach(([key, value]) => {
-            acc[key] = value.username
+            acc[key] = value.nickname || value.username
           })
           return acc
         }, {})
@@ -202,6 +203,7 @@ export const PageHouseRentOverview = () => {
         title: 'ชื่อผู้เช่า',
         dataIndex: 'username',
         key: 'username',
+        render: (_: string, record: IUser) => getDisplayName(record),
       },
       {
         title: 'Actions',

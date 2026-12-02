@@ -42,6 +42,7 @@ export interface IPermission {
 export interface IUser {
   id: string
   username: string
+  nickname?: string | null
   role: UserRole
   status: EnumUserStatus
   createdAt: string
@@ -61,7 +62,7 @@ export interface IGetUserResponse {
 }
 
 interface IGetMeResponse {
-  user: Pick<IUser, 'id' | 'username' | 'role'> & {
+  user: Pick<IUser, 'id' | 'username' | 'nickname' | 'role'> & {
     permissions: IPermission[]
   }
 }

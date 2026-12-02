@@ -11,6 +11,7 @@ import { EnumUserStatus, useGetFeaturePermissionAction, UserRole } from '../../s
 import { EnumPermissionFeatureName } from '../../services/permission/permission.params'
 import { useGetPermissionOptions } from '../../services/permission/permission.query'
 import { useGetUser, useGetUserPermissions } from '../../services/user/user.query'
+import { getDisplayName } from '../../utils/helper'
 import { IUserPermissionFormValues, UserPermissionForm } from './UserPermissionForm'
 
 const roleColor: Record<UserRole, string> = {
@@ -75,12 +76,17 @@ const PageManageUserDetail = () => {
         <Card className="dark:border-slate-700 dark:bg-slate-900">
           <div className="flex flex-wrap items-center gap-4">
             <Avatar size={64} style={{ backgroundColor: roleColor[user.role] }} className="text-xl">
-              {user.username.slice(0, 2).toUpperCase()}
+              {getDisplayName(user).slice(0, 2).toUpperCase()}
             </Avatar>
             <div className="min-w-0 flex-1">
               <Typography.Title level={4} className="!mb-2 break-words">
-                {user.username}
+                {getDisplayName(user)}
               </Typography.Title>
+              {getDisplayName(user) !== user.username && (
+                <div className="mb-2 text-xs text-slate-500 dark:text-slate-400">
+                  {user.username}
+                </div>
+              )}
               <div className="flex flex-wrap gap-2">
                 <Tag color={roleColor[user.role]} className="!rounded-full">
                   {pascalCase(user.role)}

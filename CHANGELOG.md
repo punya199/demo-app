@@ -1,3 +1,18 @@
+# [1.85.0](https://github.com/punya199/demo-app/compare/v1.84.0...v1.85.0) (2026-12-02)
+
+
+### Fix
+
+* keep the break-glass login page from redirecting to /login ([50acc34](https://github.com/punya199/demo-app/commit/50acc341572361be2944ce7f0a9a8c2b213afb7d))
+
+### New
+
+* Google-only login screen with super admin break-glass page ([f8a8779](https://github.com/punya199/demo-app/commit/f8a8779665409619c579cf8f94ce220ed299df08))
+
+### Update
+
+* move randomColor to helper, support UTF-8 names and spread hues apart ([9d2726a](https://github.com/punya199/demo-app/commit/9d2726aa7d4112832fe5a9afae3d42d474ec0e59))
+
 # [1.84.0](https://github.com/punya199/demo-app/compare/v1.83.0...v1.84.0) (2026-12-02)
 
 

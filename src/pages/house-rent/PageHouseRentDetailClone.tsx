@@ -48,6 +48,7 @@ export const PageHouseRentDetailClone = () => {
         houseRentData.houseRent.members
       ),
       attachments: [],
+      prevRentDetailId: null,
     }
   }, [houseRentData])
 

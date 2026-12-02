@@ -1,3 +1,10 @@
+# [1.90.0](https://github.com/punya199/demo-app/compare/v1.89.0...v1.90.0) (2026-12-02)
+
+
+### New
+
+* LINE sign-in and account linking ([d4864b8](https://github.com/punya199/demo-app/commit/d4864b816828e5ddd1fd124ec11f884c03bba4b4))
+
 # [1.89.0](https://github.com/punya199/demo-app/compare/v1.88.0...v1.89.0) (2026-12-02)
 
 

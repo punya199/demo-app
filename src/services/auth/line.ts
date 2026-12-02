@@ -67,3 +67,26 @@ export const useLineLogin = () =>
       return data
     },
   })
+
+// LIFF: the page already holds an ID token from `liff.getIDToken()`, so there is no code exchange.
+export const useLineLiffLogin = () =>
+  useMutation({
+    mutationFn: async (params: { idToken: string }) => {
+      const { data } = await apiClient.post<{
+        refreshToken: string
+        user: { id: string; username: string; role: string }
+      }>('/auth/line/liff/login', params)
+      return data
+    },
+  })
+
+export const useLineLiffLink = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (params: { idToken: string; password: string }) => {
+      const { data } = await apiClient.post<{ email: string }>('/auth/line/liff/link', params)
+      return data
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: LINE_LINK_QUERY_KEY }),
+  })
+}

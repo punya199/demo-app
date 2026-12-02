@@ -28,6 +28,7 @@ const PageAppConfigs = lazy(() => import('./pages/app-config/PageAppConfigs'))
 const PageManageUser = lazy(() => import('./pages/PageManageUser'))
 const PageAdminLogin = lazy(() => import('./pages/PageAdminLogin'))
 const PageLineCallback = lazy(() => import('./pages/line/PageLineCallback'))
+const PageLiff = lazy(() => import('./pages/line/PageLiff'))
 const PageAccount = lazy(() => import('./pages/account/PageAccount'))
 const PageGames = lazy(() => import('./pages/PageGames'))
 const CardGame = lazy(() => import('./pages/project/random-card/CardGame'))
@@ -142,6 +143,15 @@ export const router = createBrowserRouter([
       {
         path: appPath.lineCallback(),
         element: <PageLineCallback />,
+      },
+      {
+        path: appPath.liff(),
+        element: <PageLiff />,
+      },
+      {
+        // A LIFF deep link keeps its extra path after the endpoint URL.
+        path: `${appPath.liff()}/*`,
+        element: <PageLiff />,
       },
       {
         path: appPath.account(),

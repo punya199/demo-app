@@ -1,3 +1,10 @@
+# [1.87.0](https://github.com/punya199/demo-app/compare/v1.86.0...v1.87.0) (2026-12-02)
+
+
+### Update
+
+* move randomColor to helper, support UTF-8 names and spread hues apart ([93d192a](https://github.com/punya199/demo-app/commit/93d192a32f02239a84c402f8e1664a50e38828e1))
+
 # [1.86.0](https://github.com/punya199/demo-app/compare/v1.85.0...v1.86.0) (2026-12-02)
 
 

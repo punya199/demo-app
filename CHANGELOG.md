@@ -1,3 +1,10 @@
+# [1.80.0](https://github.com/punya199/demo-app/compare/v1.79.0...v1.80.0) (2026-12-02)
+
+
+### Update
+
+* fall back to the file extension when a browser gives no file type ([603455b](https://github.com/punya199/demo-app/commit/603455b1e1e47ab07939ca7a3f4690f1f80b4d79))
+
 # [1.79.0](https://github.com/punya199/demo-app/compare/v1.78.0...v1.79.0) (2026-12-02)
 
 

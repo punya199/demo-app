@@ -138,6 +138,12 @@ const Navbar = () => {
     },
     { type: 'divider' },
     {
+      key: 'account',
+      label: 'Account',
+      icon: <UserOutlined />,
+      onClick: () => navigate(appPath.account()),
+    },
+    {
       key: 'change-password',
       label: 'Change Password',
       icon: <LockOutlined />,

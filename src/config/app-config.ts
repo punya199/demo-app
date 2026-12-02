@@ -7,5 +7,6 @@ export const appConfig = () => {
   return {
     VITE_API_DOMAIN: getEnv('VITE_API_DOMAIN'),
     VITE_IS_DEVELOPMENT: getEnv('VITE_IS_DEVELOPMENT') === 'true',
+    VITE_GOOGLE_CLIENT_ID: getEnv('VITE_GOOGLE_CLIENT_ID') ?? '',
   }
 }

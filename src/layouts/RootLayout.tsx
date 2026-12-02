@@ -11,6 +11,7 @@ import { useGetMe, UserRole } from '../service'
 import { checkRole } from '../utils/helper'
 import { useThemeStore } from '../utils/theme-store'
 import { useVersionCheck } from '../utils/use-version-check'
+import { GoogleLinkBanner } from './GoogleLinkBanner'
 import { LoadingSpin } from './LoadingSpin'
 import Navbar from './Navbar'
 import { ScreenSizeIndicator } from './ScreenSizeIndicator'
@@ -33,6 +34,7 @@ const DevTools = () => {
 const RootLayout = () => {
   const location = useLocation()
   const isHome = location.pathname === appPath.home()
+  const isLogin = location.pathname === appPath.login()
   // The ledger has its own full-page sidebar shell (own branding, own nav, no theme toggle) -
   // the site's Navbar/ThemeToggle/DevTools would just duplicate or overlap it.
   const isPaojiaoLedger = location.pathname.startsWith('/paojiao-ledger')
@@ -58,6 +60,7 @@ const RootLayout = () => {
       />
 
       {!isHome && !hideAuthenticatedChrome && <Navbar />}
+      {!hideAuthenticatedChrome && !isLogin && <GoogleLinkBanner />}
       <div className="flex-1 overflow-y-auto">
         <Suspense fallback={<LoadingSpin />}>
           <AnimatePresence mode="wait">

@@ -127,6 +127,7 @@ jobs:
           window._env_ = {}
           window._env_.VITE_API_DOMAIN = '/api/v1'
           window._env_.VITE_IS_DEVELOPMENT = 'false'
+          window._env_.VITE_GOOGLE_CLIENT_ID = '${{ vars.GOOGLE_CLIENT_ID }}'
           JS
 
       - name: Deploy to Cloudflare Pages

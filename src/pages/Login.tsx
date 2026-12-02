@@ -1,11 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Button, Form, Input } from 'antd'
+import { Button, Form, Input, message } from 'antd'
 import { get } from 'lodash'
 import { useCallback, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { TypingAnimation } from '../components/magicui/typing-animation'
 import { appPath } from '../config/app-paths'
 import { useGetMe } from '../service'
+import { GoogleSignInButton } from '../components/GoogleSignInButton'
+import { useGoogleLogin } from '../services/auth/google'
 import { apiClient } from '../utils/api-client'
 import { sleep } from '../utils/helper'
 import { localStorageHelper } from '../utils/local-storage-helper'
@@ -21,6 +23,22 @@ const Login = () => {
   const queryClient = useQueryClient()
   const [form] = Form.useForm()
 
+  const handleLoggedIn = (data: Pick<Data, 'refreshToken'>) => {
+    localStorageHelper.set({
+      refreshToken: data.refreshToken,
+    })
+    queryClient.refetchQueries()
+    queryClient.resetQueries()
+    const redirect = location.state?.redirect
+    if (redirect) {
+      navigate(redirect)
+    } else {
+      navigate(appPath.home())
+    }
+  }
+
+  const { mutate: googleLogin } = useGoogleLogin()
+
   const { mutate: login, isPending } = useMutation({
     mutationFn: async (values: { username: string; password: string }) => {
       const [{ data }] = await Promise.all([
@@ -32,19 +50,7 @@ const Login = () => {
       ])
       return data
     },
-    onSuccess: (data) => {
-      localStorageHelper.set({
-        refreshToken: data.refreshToken,
-      })
-      queryClient.refetchQueries()
-      queryClient.resetQueries()
-      const redirect = location.state?.redirect
-      if (redirect) {
-        navigate(redirect)
-      } else {
-        navigate(appPath.home())
-      }
-    },
+    onSuccess: (data) => handleLoggedIn(data),
     onError: (error) => {
       const errorMessage = get(error, 'response.data.message', 'เกิดข้อผิดพลาด')
       form.setFields([
@@ -120,15 +126,20 @@ const Login = () => {
             </Button>
           </Form.Item>
         </Form>
-        <Button
-          type="primary"
-          onClick={() => navigate(appPath.register())}
-          className="w-full rounded-md bg-blue-500 py-2 font-semibold text-white transition duration-300 hover:bg-blue-600"
-        >
-          <TypingAnimation className="text-base" delay={1000}>
-            Register
-          </TypingAnimation>
-        </Button>
+        <div className="flex flex-col items-center gap-2">
+          <GoogleSignInButton
+            onCredential={(idToken) =>
+              googleLogin(
+                { idToken },
+                {
+                  onSuccess: handleLoggedIn,
+                  onError: (error) =>
+                    message.error(get(error, 'response.data.message', 'เกิดข้อผิดพลาด')),
+                }
+              )
+            }
+          />
+        </div>
       </div>
     </div>
   )

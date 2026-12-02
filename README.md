@@ -4,7 +4,7 @@ React 18 + TypeScript SPA (Vite 6) that bundles several unrelated tools behind o
 
 ## Getting started
 
-Requires Node >= 20 (`.nvmrc`: 20.18.1) and **Yarn 4.9.1** (Berry). Don't use npm or pnpm.
+Requires Node >= 22 (`.nvmrc`: 22.23.5) and **Yarn 4.9.1** (Berry). Don't use npm or pnpm.
 
 ```bash
 yarn install

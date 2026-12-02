@@ -20,7 +20,7 @@ yarn vitest run path/to/file.test.ts        # Run a single test file
 yarn vitest run -t "test name"              # Run tests matching a name
 ```
 
-Package manager is **Yarn 4.9.1 (Berry)** — do not use npm/pnpm, lockfile is `yarn.lock`. Node >= 20 required (see `.nvmrc`: 20.18.1).
+Package manager is **Yarn 4.9.1 (Berry)** — do not use npm/pnpm, lockfile is `yarn.lock`. Node >= 22 required (see `.nvmrc`: 22.23.5).
 
 Pre-commit runs `lint-staged` via Husky (`eslint --fix --max-warnings=0` + `prettier --write` on staged `.ts/.tsx/.js/.jsx`, `prettier --write` on `src/**/*.json`). Releases are automated via semantic-release on `main` using the ESLint commit-message convention (drives the version bump) — do not hand-edit `CHANGELOG.md` or `package.json`'s `version`.
 

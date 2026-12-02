@@ -6,12 +6,9 @@ import { get } from 'lodash'
 import { useCallback, useMemo, useState } from 'react'
 import { appConfig } from '../config/app-config'
 import { IHouseRentFormValues } from '../pages/house-rent/house-rent-interface'
+import { ACCEPTED_MIME_TYPES, isAcceptedFile, isPdfFile } from './upload-file-type'
 
 type FileType = Parameters<GetProp<UploadProps, 'beforeUpload'>>[0]
-
-const ACCEPTED_MIME_TYPES = ['image/png', 'image/jpeg', 'application/pdf']
-
-const isPdfFile = (file: UploadFile) => file.type === 'application/pdf'
 
 const getBase64 = (file: FileType): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -52,7 +49,7 @@ export const AppUploadFiles = (props: IAppUploadFilesProps) => {
   }, [])
 
   const beforeUpload = useCallback((file: FileType) => {
-    if (!ACCEPTED_MIME_TYPES.includes(file.type)) {
+    if (!isAcceptedFile(file)) {
       message.error('รองรับเฉพาะไฟล์รูปภาพ (PNG, JPEG) หรือ PDF เท่านั้น')
       return Upload.LIST_IGNORE
     }

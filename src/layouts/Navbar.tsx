@@ -3,6 +3,7 @@ import {
   LockOutlined,
   LogoutOutlined,
   MenuOutlined,
+  SettingOutlined,
   UserOutlined,
 } from '@ant-design/icons'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -130,6 +131,8 @@ const Navbar = () => {
     [menuHouseRentAllowed, menuVotingAllowed, navigate, user?.user?.role]
   )
 
+  const isSuperAdmin = checkRole(UserRole.SUPER_ADMIN, user?.user?.role)
+
   const userMenuItems: MenuProps['items'] = [
     {
       key: 'version',
@@ -143,6 +146,16 @@ const Navbar = () => {
       icon: <UserOutlined />,
       onClick: () => navigate(appPath.account()),
     },
+    ...(isSuperAdmin
+      ? [
+          {
+            key: 'app-config',
+            label: 'App Config',
+            icon: <SettingOutlined />,
+            onClick: () => navigate(appPath.appConfigs()),
+          },
+        ]
+      : []),
     {
       key: 'change-password',
       label: 'Change Password',
@@ -243,6 +256,18 @@ const Navbar = () => {
                 >
                   Account
                 </Button>
+                {isSuperAdmin && (
+                  <Button
+                    block
+                    icon={<SettingOutlined />}
+                    onClick={() => {
+                      navigate(appPath.appConfigs())
+                      onClose()
+                    }}
+                  >
+                    App Config
+                  </Button>
+                )}
                 <Button
                   block
                   icon={<LockOutlined />}

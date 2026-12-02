@@ -54,7 +54,8 @@ jobs:
 
   build-and-push:
     needs: release
-    if: needs.release.outputs.new_release_published == 'true'
+    # Disabled: UI ships via Cloudflare Pages (deploy-pages). Remove "false &&" to re-enable.
+    if: false && needs.release.outputs.new_release_published == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read

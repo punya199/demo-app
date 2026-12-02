@@ -16,7 +16,7 @@ import { appPath } from '../config/app-paths'
 import { useGetMe, usePermissionRouteAllow, UserRole } from '../service'
 import { EnumPermissionFeatureName } from '../services/permission/permission.params'
 import { apiClient } from '../utils/api-client'
-import { checkRole, sleep } from '../utils/helper'
+import { checkRole, getDisplayName, sleep } from '../utils/helper'
 import { useScreen } from '../utils/responsive-helper'
 import { ChangePasswordModal } from './ChangePasswordModal'
 
@@ -184,7 +184,7 @@ const Navbar = () => {
                   <Button type="text" className="flex items-center gap-2 !px-2">
                     <Avatar size="small" icon={<UserOutlined />} />
                     <span className="font-medium text-slate-700 dark:text-slate-200">
-                      {user.user.username}
+                      {getDisplayName(user.user)}
                     </span>
                     <DownOutlined className="text-xs text-slate-400 dark:text-slate-500" />
                   </Button>
@@ -231,7 +231,7 @@ const Navbar = () => {
               <>
                 <div className="flex items-center gap-2 px-1 text-slate-600 dark:text-slate-300">
                   <Avatar size="small" icon={<UserOutlined />} />
-                  <span className="font-medium">{user.user.username}</span>
+                  <span className="font-medium">{getDisplayName(user.user)}</span>
                 </div>
                 <Button
                   block

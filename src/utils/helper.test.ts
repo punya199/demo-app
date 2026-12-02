@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { UserRole } from '../service'
-import { checkRole } from './helper'
+import { checkRole, getDisplayName } from './helper'
 
 describe('checkRole', () => {
   it('returns false when the user has no role', () => {
@@ -21,5 +21,17 @@ describe('checkRole', () => {
 
   it('returns false when a super admin requirement is checked against an admin', () => {
     expect(checkRole(UserRole.SUPER_ADMIN, UserRole.ADMIN)).toBe(false)
+  })
+})
+
+describe('getDisplayName', () => {
+  it('prefers the nickname', () => {
+    expect(getDisplayName({ username: 'alice', nickname: 'Al' })).toBe('Al')
+  })
+
+  it('falls back to the username when the nickname is missing, null or blank', () => {
+    expect(getDisplayName({ username: 'alice' })).toBe('alice')
+    expect(getDisplayName({ username: 'alice', nickname: null })).toBe('alice')
+    expect(getDisplayName({ username: 'alice', nickname: '   ' })).toBe('alice')
   })
 })

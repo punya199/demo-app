@@ -10,3 +10,8 @@ export const checkRole = (requireRole: UserRole, userRole?: UserRole) => {
 
   return userRoleIndex >= requireRoleIndex
 }
+
+// Name shown to people: the user's chosen nickname, else the username. Login, permissions and
+// the ledger username gate keep using `username`.
+export const getDisplayName = (user: { username: string; nickname?: string | null }) =>
+  user.nickname?.trim() || user.username

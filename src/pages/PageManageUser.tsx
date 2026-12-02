@@ -10,7 +10,7 @@ import { EditUserModal } from './manage-user/EditUserModal'
 import { GoogleLinkTag } from './manage-user/GoogleLinkTag'
 import { EnumUserStatus, IUser, useGetMe, UserRole } from '../service'
 import { useDeleteUser, useGetUsers } from '../services/user/user.query'
-import { checkRole } from '../utils/helper'
+import { checkRole, getDisplayName } from '../utils/helper'
 
 const roleColor: Record<UserRole, string> = {
   [UserRole.SUPER_ADMIN]: '#a855f7',
@@ -35,12 +35,14 @@ const PageManageUser = () => {
   const filteredUsers = useMemo(() => {
     const keyword = searchText.trim().toLowerCase()
     if (!keyword) return data?.users
-    return data?.users.filter((u) => u.username.toLowerCase().includes(keyword))
+    return data?.users.filter((u) =>
+      [u.username, u.nickname ?? ''].some((name) => name.toLowerCase().includes(keyword))
+    )
   }, [data?.users, searchText])
 
   const handleDeleteClick = (record: IUser) => {
     Modal.confirm({
-      title: `ต้องการลบผู้ใช้ "${record.username}" ใช่หรือไม่?`,
+      title: `ต้องการลบผู้ใช้ "${getDisplayName(record)}" (${record.username}) ใช่หรือไม่?`,
       content: 'การลบนี้ไม่สามารถยกเลิกได้',
       okText: 'ลบ',
       cancelText: 'ยกเลิก',
@@ -66,14 +68,22 @@ const PageManageUser = () => {
       key: 'username',
       ellipsis: false,
       minWidth: 160,
-      render: (username: string, record) => (
-        <div className="flex items-center gap-3">
-          <Avatar style={{ backgroundColor: roleColor[record.role] }}>
-            {username.slice(0, 2).toUpperCase()}
-          </Avatar>
-          <span className="font-medium text-slate-900 dark:text-slate-100">{username}</span>
-        </div>
-      ),
+      render: (username: string, record) => {
+        const displayName = getDisplayName(record)
+        return (
+          <div className="flex items-center gap-3">
+            <Avatar style={{ backgroundColor: roleColor[record.role] }}>
+              {displayName.slice(0, 2).toUpperCase()}
+            </Avatar>
+            <div className="flex flex-col">
+              <span className="font-medium text-slate-900 dark:text-slate-100">{displayName}</span>
+              {displayName !== username && (
+                <span className="text-xs text-slate-500 dark:text-slate-400">{username}</span>
+              )}
+            </div>
+          </div>
+        )
+      },
     },
     {
       title: 'Role',
@@ -181,7 +191,7 @@ const PageManageUser = () => {
           </Typography.Title>
         </div>
         <Input.Search
-          placeholder="Search username"
+          placeholder="Search username or nickname"
           allowClear
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}

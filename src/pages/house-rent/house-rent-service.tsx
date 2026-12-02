@@ -56,6 +56,7 @@ interface IGetHouseRentUserListResponse {
 
 export interface IGetHouseRentOverviewMemberData {
   username: string
+  nickname?: string
   airConditionPrice: number
   waterPrice: number
   electricityRate: number

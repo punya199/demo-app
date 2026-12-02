@@ -6,6 +6,7 @@ import { useMemo } from 'react'
 import { useParams } from 'react-router-dom'
 import { CartesianGrid, Legend, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts'
 import { LoadingSpin } from '../../layouts/LoadingSpin'
+import { getDisplayName } from '../../utils/helper'
 import { useGetHouseRentUserDetail } from './house-rent-service'
 export const PageHouseRentUserDetail = () => {
   const { userId } = useParams<{ userId: string }>()
@@ -40,7 +41,9 @@ export const PageHouseRentUserDetail = () => {
           margin-bottom: 20px;
         `}
       >
-        <Typography.Title level={4}>{userDetailData?.user.username}</Typography.Title>
+        <Typography.Title level={4}>
+          {userDetailData?.user && getDisplayName(userDetailData.user)}
+        </Typography.Title>
       </div>
 
       <Flex vertical justify="center" align="center">

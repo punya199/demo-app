@@ -26,6 +26,8 @@ export const appPath = {
   login: generatePath('/login'),
   account: generatePath('/account'),
   lineCallback: generatePath('/auth/line/callback'),
+  // LIFF endpoint URL. `liff.line.me/<id>/house-rent` arrives as /liff/house-rent.
+  liff: generatePath('/liff'),
   adminLogin: generatePath('/login/admin'),
   houseRent: generatePath('/house-rent'),
   houseRentCreate: generatePath('/house-rent/create'),
@@ -52,6 +54,11 @@ export const appPath = {
 }
 
 // Pages a logged-out visitor is meant to see: a failed session refresh must not bounce them
-// back to /login from here (the super admin break-glass page would be unreachable).
+// back to /login from here (the super admin break-glass page would be unreachable, and the LINE
+// pages sign the visitor in themselves: a hard redirect would cancel that request).
 export const isLoginPath = (pathname: string) =>
-  pathname === appPath.login() || pathname === appPath.adminLogin()
+  pathname === appPath.login() ||
+  pathname === appPath.adminLogin() ||
+  pathname === appPath.lineCallback() ||
+  pathname === appPath.liff() ||
+  pathname.startsWith(`${appPath.liff()}/`)

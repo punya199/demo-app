@@ -129,6 +129,7 @@ jobs:
           window._env_.VITE_IS_DEVELOPMENT = 'false'
           window._env_.VITE_GOOGLE_CLIENT_ID = '${{ vars.GOOGLE_CLIENT_ID }}'
           window._env_.VITE_LINE_CHANNEL_ID = '${{ vars.LINE_CHANNEL_ID }}'
+          window._env_.VITE_LIFF_ID = '${{ vars.LIFF_ID }}'
           JS
 
       - name: Deploy to Cloudflare Pages

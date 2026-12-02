@@ -50,6 +50,8 @@ export const GoogleLinkCard = () => {
     )
 
   if (!status) return <Spin />
+  // Linking is blocked by the backend while Google is off; an existing link can still be removed.
+  if (!status.linked && authConfig?.googleLoginEnabled === false) return null
 
   return (
     <Card title="บัญชี Google" size="small" className="dark:border-slate-700 dark:bg-slate-900">

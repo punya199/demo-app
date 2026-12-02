@@ -19,6 +19,9 @@ const Login = () => {
   // Never flash the form: it shows only once the backend says passwords are on. If the config
   // call fails (e.g. an older backend without the endpoint) fall back to showing it.
   const showPasswordForm = isConfigError || authConfig?.passwordLoginEnabled === true
+  // Same idea, opposite fallback: hidden while loading, shown if the config call fails (the
+  // server answers 403 itself when Google is off).
+  const showGoogleButton = isConfigError || authConfig?.googleLoginEnabled === true
 
   const { mutate: googleLogin } = useGoogleLogin()
 
@@ -37,20 +40,22 @@ const Login = () => {
         {showPasswordForm && (
           <PasswordLoginForm endpoint="/auth/login" onLoggedIn={handleLoggedIn} />
         )}
-        <div className="flex flex-col items-center gap-2">
-          <GoogleSignInButton
-            onCredential={(idToken) =>
-              googleLogin(
-                { idToken },
-                {
-                  onSuccess: handleLoggedIn,
-                  onError: (error) =>
-                    message.error(get(error, 'response.data.message', 'เกิดข้อผิดพลาด')),
-                }
-              )
-            }
-          />
-        </div>
+        {showGoogleButton && (
+          <div className="flex flex-col items-center gap-2">
+            <GoogleSignInButton
+              onCredential={(idToken) =>
+                googleLogin(
+                  { idToken },
+                  {
+                    onSuccess: handleLoggedIn,
+                    onError: (error) =>
+                      message.error(get(error, 'response.data.message', 'เกิดข้อผิดพลาด')),
+                  }
+                )
+              }
+            />
+          </div>
+        )}
       </div>
     </div>
   )

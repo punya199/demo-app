@@ -9,9 +9,6 @@ export default defineConfig({
   plugins: [
     react({
       jsxImportSource: '@emotion/react', // Instructs Vite to use Emotion's jsx function
-      babel: {
-        plugins: ['@emotion/babel-plugin'], // Required for the 'css' prop
-      },
     }),
     tailwindcss(),
     !process.env.VITEST &&

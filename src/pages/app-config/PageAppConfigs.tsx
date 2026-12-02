@@ -1,26 +1,18 @@
 import { Alert, Button, Card, Form, message, Modal, Spin, Typography } from 'antd'
-import { Navigate } from 'react-router-dom'
-import { appPath } from '../../config/app-paths'
-import { useGetMe, UserRole } from '../../service'
 import {
   useGetAppConfig,
   useGetAppConfigSchema,
   useUpdateAppConfig,
 } from '../../services/app-config/app-config.query'
-import { checkRole } from '../../utils/helper'
 import { SchemaForm } from './SchemaForm'
 import { findConfirmation, getChanges } from './schema-form-utils'
 
 const PageAppConfigs = () => {
-  const { data: me, isLoading: meLoading } = useGetMe()
-  const isSuperAdmin = checkRole(UserRole.SUPER_ADMIN, me?.user?.role)
   const { data: schema, isError: schemaError } = useGetAppConfigSchema()
   const { data: values, isError: valuesError } = useGetAppConfig()
   const { mutate: update, isPending } = useUpdateAppConfig()
   const [form] = Form.useForm()
 
-  // UX only: the API enforces SUPER_ADMIN itself.
-  if (!meLoading && !isSuperAdmin) return <Navigate to={appPath.home()} replace />
   if (schemaError || valuesError) {
     return <Alert type="error" message="โหลดการตั้งค่าไม่สำเร็จ" className="m-6" />
   }

@@ -54,7 +54,8 @@ jobs:
 
   build-and-push:
     needs: release
-    if: needs.release.outputs.new_release_published == 'true'
+    # Disabled: UI ships via Cloudflare Pages (deploy-pages). Remove "false &&" to re-enable.
+    if: false && needs.release.outputs.new_release_published == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -120,17 +121,29 @@ jobs:
         env:
           VITE_APP_VERSION: ${{ needs.release.outputs.new_release_version }}
 
-      - name: Write runtime env-config (same-origin API)
+      - name: Inline runtime env-config into index.html (same-origin API)
+        env:
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          LINE_CHANNEL_ID: ${{ vars.LINE_CHANNEL_ID }}
+          LIFF_ID: ${{ vars.LIFF_ID }}
         run: |
-          mkdir -p dist/config
-          cat > dist/config/env-config.js <<'JS'
-          window._env_ = {}
-          window._env_.VITE_API_DOMAIN = '/api/v1'
-          window._env_.VITE_IS_DEVELOPMENT = 'false'
-          window._env_.VITE_GOOGLE_CLIENT_ID = '${{ vars.GOOGLE_CLIENT_ID }}'
-          window._env_.VITE_LINE_CHANNEL_ID = '${{ vars.LINE_CHANNEL_ID }}'
-          window._env_.VITE_LIFF_ID = '${{ vars.LIFF_ID }}'
-          JS
+          node -e '
+            const fs = require("fs");
+            const e = process.env;
+            const cfg = {
+              VITE_API_DOMAIN: "/api/v1",
+              VITE_GOOGLE_CLIENT_ID: e.GOOGLE_CLIENT_ID,
+              VITE_LINE_CHANNEL_ID: e.LINE_CHANNEL_ID,
+              VITE_LIFF_ID: e.LIFF_ID,
+            };
+            // "<" escaped so a value can never close the script tag
+            const js = "window._env_=" + JSON.stringify(cfg).replace(/</g, "\\u003c");
+            const tag = "<script src=\"/config/env-config.js\"></script>";
+            const html = fs.readFileSync("dist/index.html", "utf8");
+            if (!html.includes(tag)) throw new Error("env-config script tag not found in dist/index.html");
+            fs.writeFileSync("dist/index.html", html.replace(tag, () => "<script>" + js + "</script>"));
+          '
+          grep -c "window._env_=" dist/index.html
 
       - name: Deploy to Cloudflare Pages
         run: npx --yes wrangler@4 pages deploy dist --project-name "${{ vars.CF_PAGES_PROJECT }}" --branch main

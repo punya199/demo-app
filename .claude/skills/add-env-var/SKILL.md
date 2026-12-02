@@ -26,8 +26,8 @@ Everything in the browser is public. Never put a secret here. Secrets belong in 
    the 3 developers copies that into their own `public/config/env-config.js` (or `.env`), so
    mention the new key in the PR description.
 4. **Production (Cloudflare Pages)**: the `deploy-pages` job in
-   `.github/workflows/docker-build.yml` writes `dist/config/env-config.js` from a heredoc
-   ("Write runtime env-config"). Add the production value there. If it differs per environment
+   `.github/workflows/docker-build.yml` inlines `window._env_` into `dist/index.html` (replacing the `env-config.js` script tag; add new keys to the `cfg` object and its `env:` block)
+   ("Inline runtime env-config"). Add the production value there. If it differs per environment
    or is sensitive-ish, use `${{ vars.X }}` (a repo variable) instead of a literal, and say in
    the PR which repo variable must be created before merge.
 5. **Missing value**: `getEnv` returns `undefined` when neither layer has the key. Give the

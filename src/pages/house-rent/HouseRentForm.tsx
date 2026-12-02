@@ -201,11 +201,9 @@ export const HouseRentForm = (props: IHouseRentFormProps) => {
             <Col xs={24} md={24}>
               <HouseRentAttachmentsView />
             </Col>
-            {!viewMode && (
-              <Col xs={24} md={24}>
-                <HouseRentAttachments />
-              </Col>
-            )}
+            <Col xs={24} md={24}>
+              <HouseRentAttachments viewMode={viewMode} />
+            </Col>
 
             <Divider />
             <Col xs={24} md={24}>

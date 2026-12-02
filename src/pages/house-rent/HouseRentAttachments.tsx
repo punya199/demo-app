@@ -10,7 +10,7 @@ import { useGetPrevRentOptions } from './house-rent-service'
 const monthLabel = (month: unknown) => dayjs(month as string).format('MM/YYYY')
 
 // Upload section: house-level files + files of one month at a time.
-export const HouseRentAttachments = () => {
+export const HouseRentAttachments = ({ viewMode }: { viewMode?: boolean }) => {
   const { md } = Grid.useBreakpoint()
   const form = Form.useFormInstance<IHouseRentFormValues>()
   const rents = Form.useWatch('rents', form)
@@ -49,16 +49,20 @@ export const HouseRentAttachments = () => {
           )}
         </Col>
       </Row>
-      <Typography.Text strong>ดูไฟล์จากเดือนก่อนหน้า</Typography.Text>
-      <Form.Item name="prevRentDetailId" className="mt-1">
-        <Select
-          allowClear
-          className="w-full md:w-60"
-          placeholder="เลือกเดือนที่ต้องการดูไฟล์"
-          options={prevRentOptions?.map(({ value, label }) => ({ value, label }))}
-        />
-      </Form.Item>
-      {prevFiles && <AppUploadFiles value={prevFiles} disabled />}
+      {!viewMode && (
+        <>
+          <Typography.Text strong>ดูไฟล์จากเดือนก่อนหน้า</Typography.Text>
+          <Form.Item name="prevRentDetailId" className="mt-1">
+            <Select
+              allowClear
+              className="w-full md:w-60"
+              placeholder="เลือกเดือนที่ต้องการดูไฟล์"
+              options={prevRentOptions?.map(({ value, label }) => ({ value, label }))}
+            />
+          </Form.Item>
+          {prevFiles && <AppUploadFiles value={prevFiles} disabled />}
+        </>
+      )}
     </Card>
   )
 }

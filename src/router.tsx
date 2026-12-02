@@ -21,7 +21,7 @@ const Home = lazy(() => import('./pages/Home'))
 const Login = lazy(() => import('./pages/Login'))
 const PageManageUserDetail = lazy(() => import('./pages/manage-user/PageManageUserDetail'))
 const PageManageUser = lazy(() => import('./pages/PageManageUser'))
-const PageRegister = lazy(() => import('./pages/PageRegister'))
+const PageAdminLogin = lazy(() => import('./pages/PageAdminLogin'))
 const PageAccount = lazy(() => import('./pages/account/PageAccount'))
 const PageGames = lazy(() => import('./pages/PageGames'))
 const CardGame = lazy(() => import('./pages/project/random-card/CardGame'))
@@ -138,8 +138,8 @@ export const router = createBrowserRouter([
         element: <PageAccount />,
       },
       {
-        path: appPath.register(),
-        element: <PageRegister />,
+        path: appPath.adminLogin(),
+        element: <PageAdminLogin />,
       },
       {
         path: appPath.checkBillPageSave(),

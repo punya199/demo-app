@@ -2,12 +2,16 @@ import { Button, Card, Input, message, Modal, Spin } from 'antd'
 import { get } from 'lodash'
 import { useState } from 'react'
 import { GoogleSignInButton } from '../../components/GoogleSignInButton'
+import { useAuthConfig } from '../../services/auth/config'
 import { useGoogleLink, useGoogleLinkStatus, useGoogleUnlink } from '../../services/auth/google'
 
 const errorMessage = (error: unknown) => get(error, 'response.data.message', 'เกิดข้อผิดพลาด')
 
 export const GoogleLinkCard = () => {
   const { data: status } = useGoogleLinkStatus()
+  const { data: authConfig } = useAuthConfig()
+  // Without a password login, unlinking Google would lock the user out (the backend refuses it too).
+  const canUnlink = authConfig?.passwordLoginEnabled !== false
   const { mutate: link, isPending: isLinking } = useGoogleLink()
   const { mutate: unlink, isPending: isUnlinking } = useGoogleUnlink()
   const [password, setPassword] = useState('')
@@ -52,9 +56,11 @@ export const GoogleLinkCard = () => {
       {status.linked ? (
         <div className="flex flex-col gap-3">
           <span>เชื่อมกับ {status.email}</span>
-          <Button danger onClick={() => setUnlinkOpen(true)}>
-            ยกเลิกการผูก
-          </Button>
+          {canUnlink && (
+            <Button danger onClick={() => setUnlinkOpen(true)}>
+              ยกเลิกการผูก
+            </Button>
+          )}
           <Modal
             title="ยืนยันรหัสผ่านเพื่อยกเลิกการผูก"
             open={unlinkOpen}

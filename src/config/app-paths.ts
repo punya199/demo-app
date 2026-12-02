@@ -25,7 +25,7 @@ export const appPath = {
   checkBillPageSave: generatePath<{ param: { billId: number } }>('/check-bill/:billId/view'),
   login: generatePath('/login'),
   account: generatePath('/account'),
-  register: generatePath('/register'),
+  adminLogin: generatePath('/login/admin'),
   houseRent: generatePath('/house-rent'),
   houseRentCreate: generatePath('/house-rent/create'),
   houseRentOverview: generatePath('/house-rent/overview'),

@@ -235,6 +235,16 @@ const Navbar = () => {
                 </div>
                 <Button
                   block
+                  icon={<UserOutlined />}
+                  onClick={() => {
+                    navigate(appPath.account())
+                    onClose()
+                  }}
+                >
+                  Account
+                </Button>
+                <Button
+                  block
                   icon={<LockOutlined />}
                   onClick={() => {
                     setChangePasswordOpen(true)

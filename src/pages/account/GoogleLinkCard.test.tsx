@@ -5,6 +5,7 @@ import { GoogleLinkCard } from './GoogleLinkCard'
 const link = vi.fn()
 const unlink = vi.fn()
 let passwordLoginEnabled: boolean | undefined = true
+let googleLoginEnabled: boolean | undefined = true
 let status: { linked: boolean; email: string | null } | undefined
 
 vi.mock('../../services/auth/google', () => ({
@@ -13,7 +14,7 @@ vi.mock('../../services/auth/google', () => ({
   useGoogleUnlink: () => ({ mutate: unlink, isPending: false }),
 }))
 vi.mock('../../services/auth/config', () => ({
-  useAuthConfig: () => ({ data: { passwordLoginEnabled } }),
+  useAuthConfig: () => ({ data: { passwordLoginEnabled, googleLoginEnabled } }),
 }))
 vi.mock('../../components/GoogleSignInButton', () => ({
   GoogleSignInButton: ({ onCredential }: { onCredential: (token: string) => void }) => (
@@ -29,6 +30,7 @@ describe('GoogleLinkCard', () => {
     unlink.mockReset()
     status = { linked: false, email: null }
     passwordLoginEnabled = true
+    googleLoginEnabled = true
   })
 
   it('shows the linked email and an unlink button when linked', () => {
@@ -59,5 +61,16 @@ describe('GoogleLinkCard', () => {
     render(<GoogleLinkCard />)
     expect(screen.getByText(/a@corp\.example/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /ยกเลิกการผูก/ })).not.toBeInTheDocument()
+  })
+
+  it('hides the link form while Google sign-in is off, but keeps an existing link manageable', () => {
+    googleLoginEnabled = false
+    render(<GoogleLinkCard />)
+    expect(screen.queryByText('google-button')).not.toBeInTheDocument()
+    cleanup()
+
+    status = { linked: true, email: 'a@corp.example' }
+    render(<GoogleLinkCard />)
+    expect(screen.getByText('ยกเลิกการผูก')).toBeInTheDocument()
   })
 })

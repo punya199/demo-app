@@ -1,3 +1,14 @@
+# [1.89.0](https://github.com/punya199/demo-app/compare/v1.88.0...v1.89.0) (2026-12-02)
+
+
+### Fix
+
+* upgrade vite to 8.4.1 for CVE-2026-140097 (#85) ([dd9325f](https://github.com/punya199/demo-app/commit/dd9325f2df3c4b0a5a3faf75dbc776567cb0ba49)), closes [#85](https://github.com/punya199/demo-app/issues/85)
+
+### Update
+
+* add Account link to the mobile navbar drawer ([0637d72](https://github.com/punya199/demo-app/commit/0637d72fccf5844610136eb3a23a1b7a8cd9acc6))
+
 # [1.88.0](https://github.com/punya199/demo-app/compare/v1.87.0...v1.88.0) (2026-12-02)
 
 

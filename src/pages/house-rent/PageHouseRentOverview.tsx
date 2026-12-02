@@ -1,6 +1,5 @@
 import { css } from '@emotion/react'
 import { Flex, Grid, Table, TableColumnType, Typography, theme } from 'antd'
-import dayjs from 'dayjs'
 import { chain, get } from 'lodash'
 import { Fragment, useMemo } from 'react'
 import { Link } from 'react-router-dom'
@@ -19,6 +18,7 @@ import { appPath } from '../../config/app-paths'
 import { LoadingSpin } from '../../layouts/LoadingSpin'
 import { IUser } from '../../service'
 import { getDisplayName } from '../../utils/helper'
+import { sortOverviewByMonth } from './house-rent-helper'
 import {
   IGetHouseRentOverviewData,
   IGetHouseRentOverviewMemberData,
@@ -64,6 +64,12 @@ type IOverviewChartProps = {
 )
 const OverviewChart = (props: IOverviewChartProps) => {
   const { title, data } = props
+  const { token } = theme.useToken()
+  // Recharts defaults to light-theme greys; follow the antd tokens so dark mode stays readable.
+  const axisProps = {
+    stroke: token.colorBorder,
+    tick: { fill: token.colorTextSecondary },
+  }
 
   const chartData = useMemo(() => {
     return chain(data ?? [])
@@ -173,9 +179,9 @@ const OverviewChart = (props: IOverviewChartProps) => {
             bottom: 5,
           }}
         >
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="title" />
-          <YAxis width="auto" tickFormatter={(value) => value.toLocaleString()} />
+          <CartesianGrid strokeDasharray="3 3" stroke={token.colorBorderSecondary} />
+          <XAxis dataKey="title" {...axisProps} />
+          <YAxis width="auto" tickFormatter={(value) => value.toLocaleString()} {...axisProps} />
           <Tooltip
             formatter={(value) =>
               value.toLocaleString('th-TH', {
@@ -183,6 +189,13 @@ const OverviewChart = (props: IOverviewChartProps) => {
                 maximumFractionDigits: 2,
               })
             }
+            contentStyle={{
+              backgroundColor: token.colorBgElevated,
+              borderColor: token.colorBorder,
+              color: token.colorText,
+            }}
+            labelStyle={{ color: token.colorText }}
+            cursor={{ stroke: token.colorBorder }}
           />
           <Legend />
           {renderLines}
@@ -227,17 +240,7 @@ export const PageHouseRentOverview = () => {
     []
   )
 
-  const data = useMemo(() => {
-    return chain(overviewData?.data ?? [])
-      .orderBy((d) => dayjs(d.title), 'asc')
-      .map((d) => {
-        return {
-          ...d,
-          title: dayjs(d.title).format('MM/YYYY'),
-        }
-      })
-      .value()
-  }, [overviewData])
+  const data = useMemo(() => sortOverviewByMonth(overviewData?.data), [overviewData])
 
   return (
     <div

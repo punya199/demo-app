@@ -1,4 +1,5 @@
 import { UploadFile } from 'antd'
+import dayjs from 'dayjs'
 import { chain, omit, round, sumBy } from 'lodash'
 import { appConfig } from '../../config/app-config'
 import {
@@ -8,7 +9,14 @@ import {
   IHouseRentMemberData,
   ISaveHouseRentParams,
 } from './house-rent-interface'
-import { IHouseRentAttachmentData } from './house-rent-service'
+import { IGetHouseRentOverviewData, IHouseRentAttachmentData } from './house-rent-service'
+
+// The API returns months grouped per house rent, so sort by date, then label each as MM/YYYY.
+export const sortOverviewByMonth = (data: IGetHouseRentOverviewData[] = []) =>
+  chain(data)
+    .orderBy((d) => dayjs(d.title).valueOf(), 'asc')
+    .map((d) => ({ ...d, title: dayjs(d.title).format('MM/YYYY') }))
+    .value()
 
 export const mapAttachmentToUploadFile = (attachment: IHouseRentAttachmentData): UploadFile => {
   const isImage = attachment.mimeType.startsWith('image/')

@@ -1,3 +1,10 @@
+# [1.83.0](https://github.com/punya199/demo-app/compare/v1.82.0...v1.83.0) (2026-12-02)
+
+
+### New
+
+* show linked Google account on the manage-user list ([dab4214](https://github.com/punya199/demo-app/commit/dab4214f72b302792c9758990bc419ea011b733e))
+
 # [1.82.0](https://github.com/punya199/demo-app/compare/v1.81.0...v1.82.0) (2026-12-02)
 
 

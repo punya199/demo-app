@@ -4,6 +4,8 @@ import { analyzer } from 'vite-bundle-analyzer'
 import eslint from 'vite-plugin-eslint2'
 import { defineConfig } from 'vitest/config'
 
+const dropConsoleMinify = { compress: { dropConsole: true }, mangle: true, codegen: true }
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
@@ -20,6 +22,9 @@ export default defineConfig({
       }),
     process.env.ANALYZE === 'true' && analyzer(),
   ],
+  // Strip console.* calls from production bundles (dev server is unaffected).
+  build: { rolldownOptions: { output: { minify: dropConsoleMinify } } },
+  worker: { rolldownOptions: { output: { minify: dropConsoleMinify } } },
   assetsInclude: ['**/*.png', '**/*.jpg', '**/*.jpeg', '**/*.gif', '**/*.svg', '**/*.webp'],
   test: {
     environment: 'jsdom',

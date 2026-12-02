@@ -1,3 +1,13 @@
+# [1.92.0](https://github.com/punya199/demo-app/compare/v1.91.0...v1.92.0) (2026-12-02)
+
+
+### Update
+
+* bump Node to 22.23.5 (#90) ([4791d20](https://github.com/punya199/demo-app/commit/4791d20b6594ca853fe73d251b685f4c04751684)), closes [#90](https://github.com/punya199/demo-app/issues/90)
+* inline env-config into index.html; disable docker build-and-push (#89) ([b61bcf6](https://github.com/punya199/demo-app/commit/b61bcf6a7a96288d8a927baa0d0ca19518703ada)), closes [#89](https://github.com/punya199/demo-app/issues/89)
+* move App Config into the account menu (#88) ([0007356](https://github.com/punya199/demo-app/commit/000735662d00849e1c21b7582101cfc294ae3837)), closes [#88](https://github.com/punya199/demo-app/issues/88)
+* strip console calls from production builds ([257f8a0](https://github.com/punya199/demo-app/commit/257f8a04881bb468abfbb79c2dc2459e9bb1585f))
+
 # [1.91.0](https://github.com/punya199/demo-app/compare/v1.90.0...v1.91.0) (2026-12-02)
 
 

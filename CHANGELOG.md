@@ -1,3 +1,10 @@
+# [1.81.0](https://github.com/punya199/demo-app/compare/v1.80.0...v1.81.0) (2026-12-02)
+
+
+### Update
+
+* preview PDFs in an in-page modal instead of a new tab ([fb0ff65](https://github.com/punya199/demo-app/commit/fb0ff6551ec3a4db03b18983edd546751729c80c)), closes [#58](https://github.com/punya199/demo-app/issues/58)
+
 # [1.80.0](https://github.com/punya199/demo-app/compare/v1.79.0...v1.80.0) (2026-12-02)
 
 

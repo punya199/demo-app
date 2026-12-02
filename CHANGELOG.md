@@ -1,3 +1,10 @@
+# [1.79.0](https://github.com/punya199/demo-app/compare/v1.78.0...v1.79.0) (2026-12-02)
+
+
+### Update
+
+* show the House Rent link to anyone with read permission ([db77701](https://github.com/punya199/demo-app/commit/db77701c4c34506d48013dab5366511ffc3f6315))
+
 # [1.78.0](https://github.com/punya199/demo-app/compare/v1.77.0...v1.78.0) (2026-12-02)
 
 

@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { appPath } from '../config/app-paths'
 import { EditUserModal } from './manage-user/EditUserModal'
+import { GoogleLinkTag } from './manage-user/GoogleLinkTag'
 import { EnumUserStatus, IUser, useGetMe, UserRole } from '../service'
 import { useDeleteUser, useGetUsers } from '../services/user/user.query'
 import { checkRole } from '../utils/helper'
@@ -96,6 +97,14 @@ const PageManageUser = () => {
         <Tag color={statusColor[status]} className="!rounded-full">
           {pascalCase(status)}
         </Tag>
+      ),
+    },
+    {
+      title: 'Google',
+      dataIndex: 'googleEmail',
+      key: 'google',
+      render: (_, record) => (
+        <GoogleLinkTag linked={record.googleLinked} email={record.googleEmail} />
       ),
     },
     {

@@ -47,6 +47,9 @@ export interface IUser {
   createdAt: string
   updatedAt: string
   deletedAt: string
+  // Only on the admin users list (GET /users).
+  googleLinked?: boolean
+  googleEmail?: string | null
 }
 
 export interface IGetUsersResponse {

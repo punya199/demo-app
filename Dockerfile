@@ -1,4 +1,4 @@
-FROM docker.io/node:20.18.3-alpine3.21 AS builder
+FROM docker.io/node:22.23.5-alpine3.23 AS builder
 
 ARG VITE_APP_VERSION
 ENV VITE_APP_VERSION=$VITE_APP_VERSION

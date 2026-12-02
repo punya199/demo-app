@@ -5,6 +5,17 @@
 
 * show nickname across the UI and let users edit it on the account page ([a227fe4](https://github.com/punya199/demo-app/commit/a227fe49ca8a5ad3b1c1dc255b8ece885a8f24e5))
 
+### Update
+
+* house rent overview charts follow dark mode ([e0832fb](https://github.com/punya199/demo-app/commit/e0832fb8c9226f6f321e5533a4fe680e73fa0349))
+
+# [1.84.0](https://github.com/punya199/demo-app/compare/v1.83.0...v1.84.0) (2026-12-02)
+
+
+### New
+
+* show nickname across the UI and let users edit it on the account page ([a227fe4](https://github.com/punya199/demo-app/commit/a227fe49ca8a5ad3b1c1dc255b8ece885a8f24e5))
+
 # [1.83.0](https://github.com/punya199/demo-app/compare/v1.82.0...v1.83.0) (2026-12-02)
 
 

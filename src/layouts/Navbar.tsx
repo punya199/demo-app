@@ -12,7 +12,6 @@ import { motion } from 'motion/react'
 import { compact } from 'lodash'
 import { startTransition, useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { TypingAnimation } from '../components/magicui/typing-animation'
 import { appPath } from '../config/app-paths'
 import { useGetMe, usePermissionRouteAllow, UserRole } from '../service'
 import { EnumPermissionFeatureName } from '../services/permission/permission.params'
@@ -25,13 +24,9 @@ type MenuItem = Required<MenuProps>['items'][number]
 
 const appVersion = import.meta.env.VITE_APP_VERSION || 'unknown'
 
-// The image is decorative: the "YaYa" text beside it names the link.
 const BrandLogo = () => (
-  <Link to={appPath.home()} className="flex shrink-0 items-center gap-2">
-    <img src="/favicon.svg" alt="" width={28} height={28} />
-    <TypingAnimation className="text-xl font-bold text-slate-900 dark:text-white" duration={80}>
-      YaYa
-    </TypingAnimation>
+  <Link to={appPath.home()} aria-label="YaYa" className="flex shrink-0 items-center">
+    <img src="/favicon.svg" alt="" width={32} height={32} />
   </Link>
 )
 

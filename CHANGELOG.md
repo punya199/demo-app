@@ -1,3 +1,18 @@
+# [1.94.0](https://github.com/punya199/demo-app/compare/v1.93.0...v1.94.0) (2026-12-16)
+
+
+### Fix
+
+* always edit the latest version of a bill and report bills that fail to load ([9bd0968](https://github.com/punya199/demo-app/commit/9bd0968dad35ae657c535d9ca950619f07f20aa7))
+
+### New
+
+* page the ledger entries by 50, save the profit ratio, and confirm saves honestly ([b85aeb3](https://github.com/punya199/demo-app/commit/b85aeb3ec0cfce1bcb59e8e559a1be529990f380))
+
+### Update
+
+* add the Yaya favicon and show the logo in the navbar ([4a11387](https://github.com/punya199/demo-app/commit/4a11387ee4d96aa1c91c9943c706e22e850835c8))
+
 # [1.93.0](https://github.com/punya199/demo-app/compare/v1.92.0...v1.93.0) (2026-12-16)
 
 

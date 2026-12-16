@@ -1,3 +1,10 @@
+# [1.96.0](https://github.com/punya199/demo-app/compare/v1.95.0...v1.96.0) (2026-12-16)
+
+
+### Update
+
+* show only the logo in the navbar ([d02e006](https://github.com/punya199/demo-app/commit/d02e006f25cbdd2fdb23867d0cc6aa4c41d3f995))
+
 # [1.95.0](https://github.com/punya199/demo-app/compare/v1.94.0...v1.95.0) (2026-12-16)
 
 

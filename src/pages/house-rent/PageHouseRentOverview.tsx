@@ -225,7 +225,7 @@ export const PageHouseRentOverview = () => {
 
   return (
     <div
-      className="space-y-4 py-6 md:p-4"
+      className="space-y-4 px-2 py-6 md:p-4"
       css={css`
         background-color: ${token.colorBgLayout};
         height: 100%;

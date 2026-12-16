@@ -161,7 +161,7 @@ export const HouseRentForm = (props: IHouseRentFormProps) => {
         `}
       >
         <div
-          className="space-y-4 py-6 md:p-4"
+          className="space-y-4 px-2 py-6 md:p-4"
           css={css`
             background-color: #585858;
             .dark & {

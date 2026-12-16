@@ -108,7 +108,7 @@ export const PageVoting = () => {
   ]
 
   return (
-    <div className="space-y-4 py-6 md:p-4">
+    <div className="space-y-4 px-2 py-6 md:p-4">
       <Table
         title={() => (
           <Flex justify="space-between" align="center" gap={16}>

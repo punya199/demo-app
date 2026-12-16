@@ -8,7 +8,8 @@
 }
 
 body {
-  height: 100vh;
+  /* dvh, same as RootLayout: 100vh ignores mobile browser bars, so the page scrolled past the app. */
+  height: 100dvh;
   background-color: #f8fafc;
 }
 

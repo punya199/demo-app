@@ -51,7 +51,7 @@ React 18 + TypeScript SPA (Vite 6) — a multi-tool app bundling several unrelat
 
 **Config/env**: runtime config is read through `appConfig()` (`src/config/app-config.ts`), which prefers `window._env_` (injected at container start, see `public/config/env-config.example.js` / `nginx.conf`) over Vite's `import.meta.env`. This lets one Docker image be reconfigured per-environment without rebuilding — always read env through `appConfig()`, not `import.meta.env` directly, in app code.
 
-**State**: Zustand stores live under `src/utils/` (app-wide, e.g. `theme-store.ts`) or co-located per feature (e.g. `src/pages/project/checkbill/check-bill-store.ts`, `src/pages/project/paojiao-ledger/ledger-store.ts`). Server state goes through TanStack Query; Zustand is for local/UI/session state only.
+**State**: Zustand stores live under `src/utils/` (app-wide, e.g. `theme-store.ts`) or co-located per feature (e.g. `src/pages/project/checkbill/check-bill-store.ts`). Server state goes through TanStack Query; Zustand is for local/UI/session state only.
 
 **Feature organization**: each top-level feature is a self-contained directory under `src/pages/` (or `src/pages/project/`) with its own components, store, service/query, and `-helper`/`-interface`/`-types` files co-located — e.g. `house-rent/`, `project/checkbill/`, `project/paojiao-ledger/`, `project/omama-game/`. Shared/reusable pieces only go in the top-level `src/components/`, `src/utils/`, `src/lib/`.
 

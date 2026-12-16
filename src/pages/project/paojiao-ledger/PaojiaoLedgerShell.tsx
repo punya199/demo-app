@@ -8,7 +8,6 @@ import { LedgerBottomNav } from './LedgerBottomNav'
 import { LedgerContext } from './ledger-context'
 import { LEDGER_FONT_STYLESHEET_HREF, ledgerColor, ledgerFont } from './ledger-tokens'
 import { useLedgerData } from './ledger-query'
-import { useLedgerStore } from './ledger-store'
 import { LedgerSidebar } from './LedgerSidebar'
 
 const useLedgerFonts = () => {
@@ -26,7 +25,6 @@ const useLedgerFonts = () => {
 export const PaojiaoLedgerShell = ({ children }: PropsWithChildren) => {
   useLedgerFonts()
   const { data, isLoading, isError } = useLedgerData()
-  const extraEntries = useLedgerStore((s) => s.extraEntries)
 
   if (isLoading) return <LoadingSpin />
   if (isError || !data) {
@@ -45,7 +43,7 @@ export const PaojiaoLedgerShell = ({ children }: PropsWithChildren) => {
     )
   }
 
-  const base = computeBase(data, extraEntries)
+  const base = computeBase(data)
 
   return (
     // The ledger never uses the site's dark/light toggle (its own design is always light/cream),

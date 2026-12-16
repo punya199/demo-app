@@ -94,37 +94,18 @@ const fixture: LedgerData = {
 
 describe('computeBase', () => {
   it('derives cash, bank, days run, and total profit', () => {
-    const base = computeBase(fixture, [])
+    const base = computeBase(fixture)
 
     expect(base.cash).toBe(800) // 1000 + (0 - 200) - 0
     expect(base.bank).toBe(4000) // 2000 + (3000 - 800) - 200
     expect(base.daysRun).toBe(14) // 2026-01-15 - 2026-01-01
     expect(base.profitAll).toBe(2700) // 500 + 700 + 1500
   })
-
-  it('folds in locally-added extra entries', () => {
-    const base = computeBase(fixture, [
-      {
-        id: 9000,
-        row: 0,
-        date: '2026-01-20',
-        item: 'ขาย',
-        inCash: 500,
-        inBank: 0,
-        outCash: 0,
-        outBank: 0,
-        note: '',
-      },
-    ])
-
-    expect(base.cash).toBe(1300) // 800 + 500
-    expect(base.daysRun).toBe(19) // last entry now 2026-01-20
-  })
 })
 
 describe('computeSummaryPeriod', () => {
   it('round mode matches the last round profit exactly and flags the open entry', () => {
-    const base = computeBase(fixture, [])
+    const base = computeBase(fixture)
     const view = computeSummaryPeriod(fixture, base.entries, base.rounds, 'round')
 
     expect(view.periodIn).toBe(2000)
@@ -136,7 +117,7 @@ describe('computeSummaryPeriod', () => {
   })
 
   it('all mode sums every closed round plus the carried-forward profit', () => {
-    const base = computeBase(fixture, [])
+    const base = computeBase(fixture)
     const view = computeSummaryPeriod(fixture, base.entries, base.rounds, 'all')
 
     expect(view.periodIn).toBe(3000)

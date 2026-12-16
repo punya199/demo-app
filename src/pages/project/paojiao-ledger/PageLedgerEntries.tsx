@@ -1,4 +1,4 @@
-import { message } from 'antd'
+import { ConfigProvider, message, Pagination } from 'antd'
 import dayjs from 'dayjs'
 import { CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { MdFilterAltOff } from 'react-icons/md'
@@ -15,10 +15,14 @@ import { LedgerDatePicker } from './LedgerDatePicker'
 import { LedgerItemEditorModal } from './LedgerItemEditorModal'
 import { LedgerItemSelect } from './LedgerItemSelect'
 import { RoundCelebration } from './RoundCelebration'
-import { useAddLedgerEntry, useDeleteLedgerEntry, useEditLedgerEntry } from './ledger-query'
+import {
+  ledgerErrorMessage,
+  useAddLedgerEntry,
+  useDeleteLedgerEntry,
+  useEditLedgerEntry,
+} from './ledger-query'
 import { ledgerColor, ledgerFont } from './ledger-tokens'
 import { LedgerEntry, LedgerEntryDirection } from './ledger-types'
-import { useLedgerStore } from './ledger-store'
 import { LedgerCard, LedgerEmptyState, LedgerField, LedgerH1 } from './ledger-ui'
 import {
   ledgerInputStyle,
@@ -66,11 +70,10 @@ const rowActionStyle: CSSProperties = {
   transition: 'border-color 0.15s ease, color 0.15s ease',
 }
 
+const PAGE_SIZE = 50
+
 const PageLedgerEntries = () => {
   const { data, base } = useLedgerContext()
-  const extraEntries = useLedgerStore((s) => s.extraEntries)
-  const addEntry = useLedgerStore((s) => s.addEntry)
-  const removeExtraEntry = useLedgerStore((s) => s.removeExtraEntry)
   const addLedgerEntry = useAddLedgerEntry()
   const editLedgerEntry = useEditLedgerEntry()
   const deleteLedgerEntry = useDeleteLedgerEntry()
@@ -86,6 +89,8 @@ const PageLedgerEntries = () => {
   const [fNote, setFNote] = useState('')
   const [month, setMonth] = useState('all')
   const [itemFilter, setItemFilter] = useState<Set<string>>(new Set())
+  const [page, setPage] = useState(1)
+  const tableRef = useRef<HTMLElement>(null)
   const [editingEntry, setEditingEntry] = useState<LedgerEntry | null>(null)
   const [managingItems, setManagingItems] = useState(false)
   const [celebrateProfit, setCelebrateProfit] = useState<number | null>(null)
@@ -112,13 +117,15 @@ const PageLedgerEntries = () => {
   // Chip list is built from all entries, not the month-filtered subset, so the row of item pills
   // stays stable as the user switches months instead of pills popping in and out.
   const itemChips = useMemo(() => getItemChips(base.entries), [base.entries])
-  const toggleItemFilter = (item: string) =>
+  const toggleItemFilter = (item: string) => {
+    setPage(1)
     setItemFilter((prev) => {
       const next = new Set(prev)
       if (next.has(item)) next.delete(item)
       else next.add(item)
       return next
     })
+  }
 
   const filtered = useMemo(() => {
     const byMonth = filterEntriesByMonth(base.entries, month)
@@ -131,6 +138,10 @@ const PageLedgerEntries = () => {
     () => [...filtered].sort((a, b) => b.date.localeCompare(a.date) || b.row - a.row),
     [filtered]
   )
+  // Clamped because deleting the only entry on the last page leaves `page` past the end.
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(visible.length / PAGE_SIZE)))
+  const pageRows = visible.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  // Totals cover everything that matches the filters, not just the page on screen.
   const visibleIn = filtered.reduce((a, e) => a + e.inCash + e.inBank, 0)
   const visibleOut = filtered.reduce((a, e) => a + e.outCash + e.outBank, 0)
 
@@ -139,20 +150,24 @@ const PageLedgerEntries = () => {
     const inBank = parseFloat(fAmounts.inBank) || 0
     const outCash = parseFloat(fAmounts.outCash) || 0
     const outBank = parseFloat(fAmounts.outBank) || 0
+    const amounts = [inCash, inBank, outCash, outBank]
     const total = inCash + inBank + outCash + outBank
-    if (!total || !fDate) {
+    if (!total || !fDate || amounts.some((a) => a < 0)) {
       message.warning('ใส่วันที่และจำนวนเงินอย่างน้อย 1 ช่องก่อน')
       return
     }
     const entry = { date: fDate, item: fItem, inCash, inBank, outCash, outBank, note: fNote }
-    const tempId = 9000 + extraEntries.length
-    addEntry({ id: tempId, row: 0, ...entry })
-    setFAmounts({ inCash: '', inBank: '', outCash: '', outBank: '' })
-    setFNote('')
-    message.success(`บันทึกแล้ว · ${THB(total)} บาท`)
-    // Persist to the sheet in the background - until Google Sheets is configured (Phase B) this
-    // rejects and the entry only lives in this session, same as it did before this endpoint existed.
-    addLedgerEntry.mutate(entry, { onSuccess: () => removeExtraEntry(tempId) })
+    addLedgerEntry.mutate(entry, {
+      onSuccess: () => {
+        setFAmounts({ inCash: '', inBank: '', outCash: '', outBank: '' })
+        setFNote('')
+        setPage(1)
+        message.success(`บันทึกแล้ว · ${THB(total)} บาท`)
+      },
+      // The form keeps what was typed, so a failed save can be retried without re-entering it.
+      onError: (error) =>
+        message.error(ledgerErrorMessage(error, 'บันทึกไม่สำเร็จ เช็กในรายการก่อนกดบันทึกซ้ำ')),
+    })
   }
 
   const handleEditSave = (row: number, values: EditEntryFormValues) => {
@@ -167,19 +182,23 @@ const PageLedgerEntries = () => {
     }
     const total = entry.inCash + entry.inBank + entry.outCash + entry.outBank
     editLedgerEntry.mutate(
-      { row, entry },
+      { row, rev: editingEntry?.rev, entry },
       {
         onSuccess: () => message.success(`แก้ไขแล้ว · ${THB(total)} บาท`),
-        onError: () => message.error('แก้ไขไม่สำเร็จ ลองใหม่อีกครั้ง'),
+        onError: (error) =>
+          message.error(ledgerErrorMessage(error, 'แก้ไขไม่สำเร็จ ลองใหม่อีกครั้ง')),
       }
     )
   }
 
   const handleDeleteEntry = (row: number) => {
-    deleteLedgerEntry.mutate(row, {
-      onSuccess: () => message.success('ลบรายการแล้ว'),
-      onError: () => message.error('ลบไม่สำเร็จ ลองใหม่อีกครั้ง'),
-    })
+    deleteLedgerEntry.mutate(
+      { row, rev: editingEntry?.rev },
+      {
+        onSuccess: () => message.success('ลบรายการแล้ว'),
+        onError: (error) => message.error(ledgerErrorMessage(error, 'ลบไม่สำเร็จ ลองใหม่อีกครั้ง')),
+      }
+    )
   }
 
   return (
@@ -219,10 +238,11 @@ const PageLedgerEntries = () => {
           <button
             type="button"
             onClick={handleSubmit}
+            disabled={addLedgerEntry.isPending}
             className="paojiao-ledger-primary-btn"
-            style={ledgerPrimaryButtonStyle}
+            style={{ ...ledgerPrimaryButtonStyle, opacity: addLedgerEntry.isPending ? 0.6 : 1 }}
           >
-            บันทึกรายการ
+            {addLedgerEntry.isPending ? 'กำลังบันทึก...' : 'บันทึกรายการ'}
           </button>
         </div>
         <div
@@ -309,7 +329,10 @@ const PageLedgerEntries = () => {
               <button
                 key={m.key}
                 type="button"
-                onClick={() => setMonth(m.key)}
+                onClick={() => {
+                  setMonth(m.key)
+                  setPage(1)
+                }}
                 style={ledgerPillStyle(month === m.key)}
               >
                 {m.label}
@@ -334,7 +357,10 @@ const PageLedgerEntries = () => {
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <button
               type="button"
-              onClick={() => setItemFilter(new Set())}
+              onClick={() => {
+                setItemFilter(new Set())
+                setPage(1)
+              }}
               style={ledgerPillStyle(itemFilter.size === 0)}
             >
               ทุกรายการ
@@ -353,7 +379,7 @@ const PageLedgerEntries = () => {
         </div>
       </LedgerCard>
 
-      <section style={{ ...LedgerCardOverflowStyle }}>
+      <section ref={tableRef} style={{ ...LedgerCardOverflowStyle, scrollMarginTop: 80 }}>
         <div className="paojiao-ledger-table-desktop">
           <div
             style={{
@@ -387,10 +413,9 @@ const PageLedgerEntries = () => {
               }
             />
           )}
-          {visible.map((e, i) => {
+          {pageRows.map((e, i) => {
             const vIn = e.inCash + e.inBank
             const vOut = e.outCash + e.outBank
-            const isSynced = e.row > 0
             // Usually just one, but a cash<->bank transfer entry has both sides at once.
             const formats = [
               e.inCash > 0 || e.outCash > 0 ? 'เงินสด' : null,
@@ -448,22 +473,16 @@ const PageLedgerEntries = () => {
                 >
                   {e.note}
                 </span>
-                {isSynced ? (
-                  <div style={{ textAlign: 'center' }}>
-                    <button
-                      type="button"
-                      onClick={() => setEditingEntry(e)}
-                      className="paojiao-ledger-row-action"
-                      style={rowActionStyle}
-                    >
-                      แก้ไข
-                    </button>
-                  </div>
-                ) : (
-                  <span style={{ fontSize: 12, color: ledgerColor.textFaint, textAlign: 'center' }}>
-                    กำลังบันทึก...
-                  </span>
-                )}
+                <div style={{ textAlign: 'center' }}>
+                  <button
+                    type="button"
+                    onClick={() => setEditingEntry(e)}
+                    className="paojiao-ledger-row-action"
+                    style={rowActionStyle}
+                  >
+                    แก้ไข
+                  </button>
+                </div>
               </div>
             )
           })}
@@ -521,7 +540,7 @@ const PageLedgerEntries = () => {
               }
             />
           )}
-          {visible.map((e, i) => {
+          {pageRows.map((e, i) => {
             // Usually exactly one of these four is non-zero, but a cash<->bank transfer entry
             // (e.g. "ถอนเงิน") can have both an in and an out side at once - show every side
             // that's actually non-zero rather than picking just one and silently dropping the
@@ -532,7 +551,6 @@ const PageLedgerEntries = () => {
               { amount: e.outCash, label: 'เงินสดจ่าย', color: ledgerColor.moneyOut },
               { amount: e.outBank, label: 'เงินออกบัญชี', color: ledgerColor.moneyOut },
             ].filter((line) => line.amount > 0)
-            const isSynced = e.row > 0
             return (
               <div
                 key={e.id}
@@ -566,20 +584,14 @@ const PageLedgerEntries = () => {
                     </span>
                     {e.item}
                   </span>
-                  {isSynced ? (
-                    <button
-                      type="button"
-                      onClick={() => setEditingEntry(e)}
-                      className="paojiao-ledger-row-action"
-                      style={{ ...rowActionStyle, flexShrink: 0 }}
-                    >
-                      แก้ไข
-                    </button>
-                  ) : (
-                    <span style={{ fontSize: 11, color: ledgerColor.textFaint, flexShrink: 0 }}>
-                      กำลังบันทึก...
-                    </span>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setEditingEntry(e)}
+                    className="paojiao-ledger-row-action"
+                    style={{ ...rowActionStyle, flexShrink: 0 }}
+                  >
+                    แก้ไข
+                  </button>
                 </div>
                 {moneyLines.map((line, idx) => (
                   <div
@@ -625,6 +637,21 @@ const PageLedgerEntries = () => {
           </div>
         </div>
       </section>
+
+      <ConfigProvider theme={{ token: { colorPrimary: ledgerColor.accent } }}>
+        <Pagination
+          align="center"
+          current={currentPage}
+          pageSize={PAGE_SIZE}
+          total={visible.length}
+          showSizeChanger={false}
+          hideOnSinglePage
+          onChange={(next) => {
+            setPage(next)
+            tableRef.current?.scrollIntoView({ block: 'start' })
+          }}
+        />
+      </ConfigProvider>
 
       <style>{`
         @media (max-width: 550px) {

@@ -1,8 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
 import { apiClient } from '../../../utils/api-client'
 import { LedgerData, LedgerEntry, LedgerWage, LedgerWithdrawal } from './ledger-types'
 
 const LEDGER_QUERY_KEY = ['paojiao-ledger']
+
+// 409 means the row changed elsewhere or another save is still running - the backend's message
+// says which, in Thai. Anything else gets the caller's generic text.
+export const ledgerErrorMessage = (error: unknown, fallback: string): string => {
+  if (isAxiosError<{ message?: string }>(error) && error.response?.status === 409) {
+    return error.response.data?.message ?? fallback
+  }
+  return fallback
+}
 
 export const useLedgerData = () => {
   return useQuery({
@@ -14,7 +24,11 @@ export const useLedgerData = () => {
   })
 }
 
-type AddLedgerEntryPayload = Omit<LedgerEntry, 'id' | 'row'>
+// Every write below refetches even when it fails: a save can time out after the sheet was already
+// written, and a refused stale edit needs the fresh rows.
+type AddLedgerEntryPayload = Omit<LedgerEntry, 'id' | 'row' | 'rev'>
+
+type LedgerRowRef = { row: number; rev?: string }
 
 export const useAddLedgerEntry = () => {
   const queryClient = useQueryClient()
@@ -22,11 +36,11 @@ export const useAddLedgerEntry = () => {
     mutationFn: async (entry: AddLedgerEntryPayload) => {
       await apiClient.post('/paojiao-ledger/entries', entry)
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
   })
 }
 
-type AddLedgerWagePayload = Omit<LedgerWage, 'row'>
+type AddLedgerWagePayload = Omit<LedgerWage, 'row' | 'rev'>
 
 export const useAddLedgerWage = () => {
   const queryClient = useQueryClient()
@@ -34,31 +48,31 @@ export const useAddLedgerWage = () => {
     mutationFn: async (wage: AddLedgerWagePayload) => {
       await apiClient.post('/paojiao-ledger/wages', wage)
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
   })
 }
 
 export const useEditLedgerWage = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ row, wage }: { row: number; wage: AddLedgerWagePayload }) => {
-      await apiClient.put(`/paojiao-ledger/wages/${row}`, wage)
+    mutationFn: async ({ row, rev, wage }: LedgerRowRef & { wage: AddLedgerWagePayload }) => {
+      await apiClient.put(`/paojiao-ledger/wages/${row}`, wage, { params: { rev } })
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
   })
 }
 
 export const useDeleteLedgerWage = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (row: number) => {
-      await apiClient.delete(`/paojiao-ledger/wages/${row}`)
+    mutationFn: async ({ row, rev }: LedgerRowRef) => {
+      await apiClient.delete(`/paojiao-ledger/wages/${row}`, { params: { rev } })
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
   })
 }
 
-type AddLedgerWithdrawalPayload = Omit<LedgerWithdrawal, 'row'>
+type AddLedgerWithdrawalPayload = Omit<LedgerWithdrawal, 'row' | 'rev'>
 
 export const useAddLedgerWithdrawal = () => {
   const queryClient = useQueryClient()
@@ -66,7 +80,7 @@ export const useAddLedgerWithdrawal = () => {
     mutationFn: async (withdrawal: AddLedgerWithdrawalPayload) => {
       await apiClient.post('/paojiao-ledger/withdrawals', withdrawal)
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
   })
 }
 
@@ -76,38 +90,41 @@ export const useEditLedgerWithdrawal = () => {
     mutationFn: async ({
       who,
       row,
+      rev,
       withdrawal,
-    }: {
+    }: LedgerRowRef & {
       who: string
-      row: number
       withdrawal: Omit<AddLedgerWithdrawalPayload, 'who'>
     }) => {
       await apiClient.put(
         `/paojiao-ledger/withdrawals/${encodeURIComponent(who)}/${row}`,
-        withdrawal
+        withdrawal,
+        { params: { rev } }
       )
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
   })
 }
 
 export const useDeleteLedgerWithdrawal = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ who, row }: { who: string; row: number }) => {
-      await apiClient.delete(`/paojiao-ledger/withdrawals/${encodeURIComponent(who)}/${row}`)
+    mutationFn: async ({ who, row, rev }: LedgerRowRef & { who: string }) => {
+      await apiClient.delete(`/paojiao-ledger/withdrawals/${encodeURIComponent(who)}/${row}`, {
+        params: { rev },
+      })
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
   })
 }
 
 export const useEditLedgerEntry = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ row, entry }: { row: number; entry: AddLedgerEntryPayload }) => {
-      await apiClient.put(`/paojiao-ledger/entries/${row}`, entry)
+    mutationFn: async ({ row, rev, entry }: LedgerRowRef & { entry: AddLedgerEntryPayload }) => {
+      await apiClient.put(`/paojiao-ledger/entries/${row}`, entry, { params: { rev } })
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
   })
 }
 
@@ -117,10 +134,20 @@ export const useEditLedgerEntry = () => {
 export const useDeleteLedgerEntry = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (row: number) => {
-      await apiClient.delete(`/paojiao-ledger/entries/${row}`)
+    mutationFn: async ({ row, rev }: LedgerRowRef) => {
+      await apiClient.delete(`/paojiao-ledger/entries/${row}`, { params: { rev } })
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
+  })
+}
+
+export const useSaveLedgerRatio = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (ratio: number) => {
+      await apiClient.put('/paojiao-ledger/ratio', { ratio })
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: LEDGER_QUERY_KEY }),
   })
 }
 

@@ -10,6 +10,7 @@ export interface LedgerEntry {
   outCash: number
   outBank: number
   note: string
+  rev?: string // backend's fingerprint of the row, sent back on edit/delete to catch stale rows
 }
 
 export interface LedgerRound {
@@ -26,16 +27,14 @@ export interface LedgerWithdrawal {
   bank: number
   cash: number
   note: string
+  rev?: string // backend's fingerprint of the row, sent back on edit/delete to catch stale rows
 }
 
 export interface LedgerWage {
   row: number
   date: string
   amount: number
-  // Local-only marker for an optimistic add not yet confirmed persisted - never present on data
-  // that came from the API. Lets removeExtraWage find and clear this exact entry once the
-  // backend confirms it, the same way LedgerEntry's `id` does for extraEntries.
-  tempId?: number
+  rev?: string
 }
 
 export interface LedgerOpening {
@@ -54,6 +53,7 @@ export interface LedgerData {
   withdrawals: LedgerWithdrawal[]
   wages: LedgerWage[]
   items: string[]
+  ratio?: number // น้าปุ้ม's share in percent; missing until the backend that stores it is deployed
 }
 
 export type LedgerEntryDirection = 'inCash' | 'inBank' | 'outCash' | 'outBank'

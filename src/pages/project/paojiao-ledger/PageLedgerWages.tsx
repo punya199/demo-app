@@ -5,9 +5,13 @@ import { useLedgerContext } from './ledger-context'
 import { EditWageFormValues, EditWageModal } from './EditWageModal'
 import { fmtFull, THB, thbSigned } from './ledger-format'
 import { LedgerDatePicker } from './LedgerDatePicker'
-import { useAddLedgerWage, useDeleteLedgerWage, useEditLedgerWage } from './ledger-query'
+import {
+  ledgerErrorMessage,
+  useAddLedgerWage,
+  useDeleteLedgerWage,
+  useEditLedgerWage,
+} from './ledger-query'
 import { ledgerColor, ledgerFont } from './ledger-tokens'
-import { useLedgerStore } from './ledger-store'
 import { LedgerWage } from './ledger-types'
 import { LedgerCard, LedgerField, LedgerH1 } from './ledger-ui'
 import { ledgerCardStyle, ledgerMonoInputStyle, ledgerPrimaryButtonStyle } from './ledger-ui-styles'
@@ -26,9 +30,6 @@ const rowActionStyle = {
 
 const PageLedgerWages = () => {
   const { data, base } = useLedgerContext()
-  const extraWages = useLedgerStore((s) => s.extraWages)
-  const addWage = useLedgerStore((s) => s.addWage)
-  const removeExtraWage = useLedgerStore((s) => s.removeExtraWage)
   const addLedgerWage = useAddLedgerWage()
   const editLedgerWage = useEditLedgerWage()
   const deleteLedgerWage = useDeleteLedgerWage()
@@ -38,46 +39,55 @@ const PageLedgerWages = () => {
   const [wAmount, setWAmount] = useState('')
   const [editingWage, setEditingWage] = useState<LedgerWage | null>(null)
 
-  const allWages = useMemo(() => [...data.wages, ...extraWages], [data.wages, extraWages])
   const { wagePaid, wageTotal, wageUnpaid } = useMemo(
-    () => computeWageTotals(base.entries, allWages),
-    [base.entries, allWages]
+    () => computeWageTotals(base.entries, data.wages),
+    [base.entries, data.wages]
   )
   // Sort by date, not just insertion order - a backdated wage entry still gets appended at the
   // next sheet row, so a plain reverse() would put it in the wrong place in the list.
   const wageRows = useMemo(
-    () => [...allWages].sort((a, b) => b.date.localeCompare(a.date)),
-    [allWages]
+    () => [...data.wages].sort((a, b) => b.date.localeCompare(a.date)),
+    [data.wages]
   )
 
   const handleAddWage = () => {
     const amount = parseFloat(wAmount)
-    if (!wDate || Number.isNaN(amount)) return
-    const tempId = 9000 + extraWages.length
-    addWage({ tempId, date: wDate, amount })
-    setWAmount('')
-    // Persist to the sheet in the background - until Google Sheets is configured (Phase B) this
-    // rejects and the wage only lives in this session, same as it did before this endpoint existed.
-    // On success, clear the optimistic copy so it doesn't show twice once the refetched real
-    // sheet data (triggered by the mutation's own invalidation) includes it too.
-    addLedgerWage.mutate({ date: wDate, amount }, { onSuccess: () => removeExtraWage(tempId) })
+    if (!wDate || !(amount >= 0)) {
+      message.warning('ใส่วันที่และจำนวนเงินก่อน')
+      return
+    }
+    addLedgerWage.mutate(
+      { date: wDate, amount },
+      {
+        onSuccess: () => {
+          setWAmount('')
+          message.success(`บันทึกแล้ว · ${THB(amount)} บาท`)
+        },
+        onError: (error) =>
+          message.error(ledgerErrorMessage(error, 'บันทึกไม่สำเร็จ เช็กในรายการก่อนกดบันทึกซ้ำ')),
+      }
+    )
   }
 
   const handleEditSave = (row: number, values: EditWageFormValues) => {
     editLedgerWage.mutate(
-      { row, wage: values },
+      { row, rev: editingWage?.rev, wage: values },
       {
         onSuccess: () => message.success(`แก้ไขแล้ว · ${THB(values.amount)} บาท`),
-        onError: () => message.error('แก้ไขไม่สำเร็จ ลองใหม่อีกครั้ง'),
+        onError: (error) =>
+          message.error(ledgerErrorMessage(error, 'แก้ไขไม่สำเร็จ ลองใหม่อีกครั้ง')),
       }
     )
   }
 
   const handleDeleteWage = (row: number) => {
-    deleteLedgerWage.mutate(row, {
-      onSuccess: () => message.success('ลบรายการแล้ว'),
-      onError: () => message.error('ลบไม่สำเร็จ ลองใหม่อีกครั้ง'),
-    })
+    deleteLedgerWage.mutate(
+      { row, rev: editingWage?.rev },
+      {
+        onSuccess: () => message.success('ลบรายการแล้ว'),
+        onError: (error) => message.error(ledgerErrorMessage(error, 'ลบไม่สำเร็จ ลองใหม่อีกครั้ง')),
+      }
+    )
   }
 
   return (
@@ -100,10 +110,15 @@ const PageLedgerWages = () => {
         <button
           type="button"
           onClick={handleAddWage}
+          disabled={addLedgerWage.isPending}
           className="paojiao-ledger-primary-btn"
-          style={{ ...ledgerPrimaryButtonStyle, padding: '11px 24px' }}
+          style={{
+            ...ledgerPrimaryButtonStyle,
+            padding: '11px 24px',
+            opacity: addLedgerWage.isPending ? 0.6 : 1,
+          }}
         >
-          บันทึก
+          {addLedgerWage.isPending ? 'กำลังบันทึก...' : 'บันทึก'}
         </button>
       </LedgerCard>
 
@@ -151,9 +166,9 @@ const PageLedgerWages = () => {
           <span style={{ textAlign: 'right' }}>จำนวนเงิน</span>
           <span />
         </div>
-        {wageRows.map((w, i) => (
+        {wageRows.map((w) => (
           <div
-            key={w.row > 0 ? w.row : `local-${i}`}
+            key={w.row}
             style={{
               display: 'grid',
               gridTemplateColumns: '1fr 140px 70px',
@@ -174,17 +189,11 @@ const PageLedgerWages = () => {
             >
               {THB(w.amount)}
             </span>
-            {w.row > 0 ? (
-              <div style={{ textAlign: 'center' }}>
-                <button type="button" onClick={() => setEditingWage(w)} style={rowActionStyle}>
-                  แก้ไข
-                </button>
-              </div>
-            ) : (
-              <span style={{ fontSize: 11, color: ledgerColor.textFaint, textAlign: 'center' }}>
-                กำลังบันทึก...
-              </span>
-            )}
+            <div style={{ textAlign: 'center' }}>
+              <button type="button" onClick={() => setEditingWage(w)} style={rowActionStyle}>
+                แก้ไข
+              </button>
+            </div>
           </div>
         ))}
         <div

@@ -8,12 +8,13 @@ import { EditWithdrawalFormValues, EditWithdrawalModal } from './EditWithdrawalM
 import { LedgerDatePicker } from './LedgerDatePicker'
 import { THB, thbSigned } from './ledger-format'
 import {
+  ledgerErrorMessage,
   useAddLedgerWithdrawal,
   useDeleteLedgerWithdrawal,
   useEditLedgerWithdrawal,
+  useSaveLedgerRatio,
 } from './ledger-query'
 import { ledgerColor, ledgerFont } from './ledger-tokens'
-import { useLedgerStore } from './ledger-store'
 import { LedgerCard, LedgerEmptyState, LedgerField, LedgerH1 } from './ledger-ui'
 import {
   ledgerCardStyle,
@@ -50,8 +51,12 @@ const PAYMENT_OPTIONS: { key: 'cash' | 'bank'; label: string }[] = [
 
 const PageLedgerShare = () => {
   const { data, base } = useLedgerContext()
-  const ratio = useLedgerStore((s) => s.ratio)
-  const setRatio = useLedgerStore((s) => s.setRatio)
+  const savedRatio = data.ratio ?? 50
+  // Moving the slider only previews the split; null means "showing the saved ratio".
+  const [draftRatio, setDraftRatio] = useState<number | null>(null)
+  const ratio = draftRatio ?? savedRatio
+  const isRatioDirty = ratio !== savedRatio
+  const saveRatio = useSaveLedgerRatio()
   const addWithdrawal = useAddLedgerWithdrawal()
   const editWithdrawal = useEditLedgerWithdrawal()
   const deleteWithdrawal = useDeleteLedgerWithdrawal()
@@ -70,6 +75,16 @@ const PageLedgerShare = () => {
   const perDayAll = base.profitAll / base.daysRun
   const takenAll = people.reduce((a, p) => a + p.taken, 0)
   const leftAll = base.profitAll - takenAll
+
+  const handleSaveRatio = () => {
+    saveRatio.mutate(ratio, {
+      onSuccess: () => {
+        setDraftRatio(null)
+        message.success(`บันทึกสัดส่วนแล้ว · ${ratio} : ${100 - ratio}`)
+      },
+      onError: () => message.error('บันทึกสัดส่วนไม่สำเร็จ ลองใหม่อีกครั้ง'),
+    })
+  }
 
   const handleSubmit = () => {
     const amount = parseFloat(fAmount)
@@ -91,27 +106,29 @@ const PageLedgerShare = () => {
           setFNote('')
           message.success(`บันทึกการถอนแล้ว · ${THB(amount)} บาท`)
         },
-        onError: () => message.error('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'),
+        onError: (error) =>
+          message.error(ledgerErrorMessage(error, 'บันทึกไม่สำเร็จ เช็กในรายการก่อนกดบันทึกซ้ำ')),
       }
     )
   }
 
   const handleEditWithdrawalSave = (who: string, row: number, values: EditWithdrawalFormValues) => {
     editWithdrawal.mutate(
-      { who, row, withdrawal: values },
+      { who, row, rev: editingWithdrawal?.rev, withdrawal: values },
       {
         onSuccess: () => message.success(`แก้ไขแล้ว · ${THB(values.cash + values.bank)} บาท`),
-        onError: () => message.error('แก้ไขไม่สำเร็จ ลองใหม่อีกครั้ง'),
+        onError: (error) =>
+          message.error(ledgerErrorMessage(error, 'แก้ไขไม่สำเร็จ ลองใหม่อีกครั้ง')),
       }
     )
   }
 
   const handleDeleteWithdrawal = (who: string, row: number) => {
     deleteWithdrawal.mutate(
-      { who: who as LedgerPerson, row },
+      { who, row, rev: editingWithdrawal?.rev },
       {
         onSuccess: () => message.success('ลบรายการถอนแล้ว'),
-        onError: () => message.error('ลบไม่สำเร็จ ลองใหม่อีกครั้ง'),
+        onError: (error) => message.error(ledgerErrorMessage(error, 'ลบไม่สำเร็จ ลองใหม่อีกครั้ง')),
       }
     )
   }
@@ -131,44 +148,31 @@ const PageLedgerShare = () => {
           flexWrap: 'wrap',
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={{ fontSize: 12.5, color: ledgerColor.darkTextMuted }}>กำไรทั้งหมด</span>
-          <span
-            style={{ fontFamily: ledgerFont.mono, fontSize: 42, fontWeight: 600, lineHeight: 1 }}
-          >
-            {THB(base.profitAll)}
-          </span>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={{ fontSize: 12.5, color: ledgerColor.darkTextMuted }}>ต่อวัน</span>
-          <span
-            style={{ fontFamily: ledgerFont.mono, fontSize: 42, fontWeight: 600, lineHeight: 1 }}
-          >
-            {THB(perDayAll)}
-          </span>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={{ fontSize: 12.5, color: ledgerColor.darkTextMuted }}>ถอนไปแล้วทั้งหมด</span>
-          <span
-            style={{ fontFamily: ledgerFont.mono, fontSize: 42, fontWeight: 600, lineHeight: 1 }}
-          >
-            {THB(takenAll)}
-          </span>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={{ fontSize: 12.5, color: ledgerColor.darkTextMuted }}>ยังไม่ถอน</span>
-          <span
-            style={{
-              fontFamily: ledgerFont.mono,
-              fontSize: 42,
-              fontWeight: 600,
-              lineHeight: 1,
-              color: ledgerColor.profitHighlightOnDark,
-            }}
-          >
-            {THB(leftAll)}
-          </span>
-        </div>
+        {[
+          { label: 'กำไรทั้งหมด', value: base.profitAll },
+          { label: 'ต่อวัน', value: perDayAll },
+          { label: 'ถอนไปแล้วทั้งหมด', value: takenAll },
+          { label: 'ยังไม่ถอน', value: leftAll, color: ledgerColor.profitHighlightOnDark },
+          // Same balances the sidebar footer shows - repeated here so the money actually on hand
+          // sits right next to "ยังไม่ถอน" when deciding how much to withdraw.
+          { label: 'เงินสด', value: base.cash },
+          { label: 'เงินในบัญชี', value: base.bank },
+        ].map((stat) => (
+          <div key={stat.label} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <span style={{ fontSize: 12.5, color: ledgerColor.darkTextMuted }}>{stat.label}</span>
+            <span
+              style={{
+                fontFamily: ledgerFont.mono,
+                fontSize: 42,
+                fontWeight: 600,
+                lineHeight: 1,
+                color: stat.color,
+              }}
+            >
+              {THB(stat.value)}
+            </span>
+          </div>
+        ))}
       </section>
 
       <section
@@ -177,6 +181,7 @@ const PageLedgerShare = () => {
           padding: '13px 18px',
           display: 'flex',
           alignItems: 'center',
+          flexWrap: 'wrap',
           gap: 14,
         }}
       >
@@ -185,12 +190,14 @@ const PageLedgerShare = () => {
         </span>
         <input
           type="range"
+          aria-label="สัดส่วนแบ่งกำไร"
+          disabled={saveRatio.isPending}
           min={0}
           max={100}
           step={5}
           value={ratio}
-          onChange={(e) => setRatio(+e.target.value)}
-          style={{ flex: 1, accentColor: ledgerColor.accent }}
+          onChange={(e) => setDraftRatio(+e.target.value)}
+          style={{ flex: 1, minWidth: 140, accentColor: ledgerColor.accent }}
         />
         <span
           style={{
@@ -202,6 +209,20 @@ const PageLedgerShare = () => {
         >
           {ratio} : {100 - ratio}
         </span>
+        <button
+          type="button"
+          onClick={handleSaveRatio}
+          disabled={!isRatioDirty || saveRatio.isPending}
+          style={{
+            ...ledgerPrimaryButtonStyle,
+            padding: '8px 16px',
+            fontSize: 13,
+            opacity: isRatioDirty && !saveRatio.isPending ? 1 : 0.4,
+            cursor: isRatioDirty ? 'pointer' : 'default',
+          }}
+        >
+          {saveRatio.isPending ? 'กำลังบันทึก...' : 'บันทึกสัดส่วน'}
+        </button>
       </section>
 
       <LedgerCard>
@@ -219,9 +240,9 @@ const PageLedgerShare = () => {
             type="button"
             onClick={handleSubmit}
             disabled={addWithdrawal.isPending}
-            style={ledgerPrimaryButtonStyle}
+            style={{ ...ledgerPrimaryButtonStyle, opacity: addWithdrawal.isPending ? 0.6 : 1 }}
           >
-            บันทึกการถอน
+            {addWithdrawal.isPending ? 'กำลังบันทึก...' : 'บันทึกการถอน'}
           </button>
         </div>
         <div

@@ -32,9 +32,8 @@ export interface LedgerBase {
   rounds: LedgerRound[]
 }
 
-export const computeBase = (data: LedgerData, extraEntries: LedgerEntry[]): LedgerBase => {
-  const entries = [...data.entries, ...extraEntries]
-  const { opening: OP, withdrawals: W, rounds } = data
+export const computeBase = (data: LedgerData): LedgerBase => {
+  const { entries, opening: OP, withdrawals: W, rounds } = data
 
   const cash = OP.cash + sum(entries, (e) => e.inCash - e.outCash) - sum(W, (w) => w.cash)
   const bank = OP.bank + sum(entries, (e) => e.inBank - e.outBank) - sum(W, (w) => w.bank)

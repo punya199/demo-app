@@ -25,6 +25,16 @@ type MenuItem = Required<MenuProps>['items'][number]
 
 const appVersion = import.meta.env.VITE_APP_VERSION || 'unknown'
 
+// The image is decorative: the "YaYa" text beside it names the link.
+const BrandLogo = () => (
+  <Link to={appPath.home()} className="flex shrink-0 items-center gap-2">
+    <img src="/favicon.svg" alt="" width={28} height={28} />
+    <TypingAnimation className="text-xl font-bold text-slate-900 dark:text-white" duration={80}>
+      YaYa
+    </TypingAnimation>
+  </Link>
+)
+
 const Navbar = () => {
   const navigate = useNavigate()
   const { lg: isDesktopNav } = useScreen()
@@ -174,14 +184,7 @@ const Navbar = () => {
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 px-4 shadow-sm backdrop-blur sm:px-6 dark:border-slate-800 dark:bg-slate-900/90">
       {isDesktopNav ? (
         <div className="flex h-16 items-center justify-between gap-4">
-          <Link to={appPath.home()} className="shrink-0">
-            <TypingAnimation
-              className="text-xl font-bold text-slate-900 dark:text-white"
-              duration={80}
-            >
-              YaYa
-            </TypingAnimation>
-          </Link>
+          <BrandLogo />
 
           <Menu
             mode="horizontal"
@@ -215,14 +218,7 @@ const Navbar = () => {
       ) : (
         <div className="grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-4">
           <div />
-          <Link to={appPath.home()}>
-            <TypingAnimation
-              className="text-xl font-bold text-slate-900 dark:text-white"
-              duration={80}
-            >
-              YaYa
-            </TypingAnimation>
-          </Link>
+          <BrandLogo />
           <div className="flex justify-end">
             <motion.div whileTap={{ scale: 0.9 }}>
               <Button

@@ -2,6 +2,7 @@ import { UploadFile } from 'antd'
 import dayjs from 'dayjs'
 import { chain, omit, round, sumBy } from 'lodash'
 import { appConfig } from '../../config/app-config'
+import { formatCurrency } from '../../utils/format-currency'
 import {
   IElectricitySummaryData,
   IHouseRentDetailData,
@@ -9,7 +10,11 @@ import {
   IHouseRentMemberData,
   ISaveHouseRentParams,
 } from './house-rent-interface'
-import { IGetHouseRentOverviewData, IHouseRentAttachmentData } from './house-rent-service'
+import {
+  IGetHouseRentOverviewData,
+  IHouseRentAttachmentData,
+  IHouseRentDataResponse,
+} from './house-rent-service'
 
 // The API returns months grouped per house rent, so sort by date, then label each as MM/YYYY.
 export const sortOverviewByMonth = (data: IGetHouseRentOverviewData[] = []) =>
@@ -62,3 +67,12 @@ export const buildSaveParams = (data: IHouseRentFormValues): ISaveHouseRentParam
     attachmentIds: uploadIds(rent.files),
   })),
 })
+
+// Grand total of a house rent: rent + electricity per month, plus internet per month.
+export const getHouseRentTotal = (record: IHouseRentDataResponse) => {
+  const data = record.rents
+  const totalHouseRent = sumBy(data, 'houseRentPrice') || 0
+  const totalElectricity = sumBy(data, 'electricity.totalPrice')
+  const totalInternet = (record.internet?.pricePerMonth || 0) * data.length
+  return formatCurrency(totalHouseRent + totalElectricity + totalInternet, { decimal: 0 })
+}

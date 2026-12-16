@@ -1,3 +1,15 @@
+# [1.93.0](https://github.com/punya199/demo-app/compare/v1.92.0...v1.93.0) (2026-12-16)
+
+
+### New
+
+* copy password reset link from manage-user ([01ec196](https://github.com/punya199/demo-app/commit/01ec196715f9b3296b09411a33f6ba7cc03ac9fe))
+
+### Update
+
+* add side padding on mobile pages ([9b4a9bb](https://github.com/punya199/demo-app/commit/9b4a9bb552729a01e165c17722fa5f68a0f9c4b4))
+* show house-rent list as infinite-scroll cards on mobile ([1a7befd](https://github.com/punya199/demo-app/commit/1a7befdc7ba9ceec15f02e8f5198cd6775298c8a))
+
 # [1.92.0](https://github.com/punya199/demo-app/compare/v1.91.0...v1.92.0) (2026-12-02)
 
 

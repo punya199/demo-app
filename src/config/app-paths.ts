@@ -29,6 +29,7 @@ export const appPath = {
   // LIFF endpoint URL. `liff.line.me/<id>/house-rent` arrives as /liff/house-rent.
   liff: generatePath('/liff'),
   adminLogin: generatePath('/login/admin'),
+  resetPassword: generatePath('/reset-password'),
   houseRent: generatePath('/house-rent'),
   houseRentCreate: generatePath('/house-rent/create'),
   houseRentOverview: generatePath('/house-rent/overview'),
@@ -59,6 +60,7 @@ export const appPath = {
 export const isLoginPath = (pathname: string) =>
   pathname === appPath.login() ||
   pathname === appPath.adminLogin() ||
+  pathname === appPath.resetPassword() ||
   pathname === appPath.lineCallback() ||
   pathname === appPath.liff() ||
   pathname.startsWith(`${appPath.liff()}/`)

@@ -7,6 +7,10 @@ describe('isLoginPath', () => {
     expect(isLoginPath('/login/admin')).toBe(true)
   })
 
+  it('is true for the password reset page (opened from a link by a logged-out user)', () => {
+    expect(isLoginPath('/reset-password')).toBe(true)
+  })
+
   it('is true for the LINE callback and every LIFF page (they sign the visitor in themselves)', () => {
     expect(isLoginPath('/auth/line/callback')).toBe(true)
     expect(isLoginPath('/liff')).toBe(true)

@@ -27,6 +27,7 @@ const PageManageUserDetail = lazy(() => import('./pages/manage-user/PageManageUs
 const PageAppConfigs = lazy(() => import('./pages/app-config/PageAppConfigs'))
 const PageManageUser = lazy(() => import('./pages/PageManageUser'))
 const PageAdminLogin = lazy(() => import('./pages/PageAdminLogin'))
+const PageResetPassword = lazy(() => import('./pages/PageResetPassword'))
 const PageLineCallback = lazy(() => import('./pages/line/PageLineCallback'))
 const PageLiff = lazy(() => import('./pages/line/PageLiff'))
 const PageAccount = lazy(() => import('./pages/account/PageAccount'))
@@ -160,6 +161,10 @@ export const router = createBrowserRouter([
       {
         path: appPath.adminLogin(),
         element: <PageAdminLogin />,
+      },
+      {
+        path: appPath.resetPassword(),
+        element: <PageResetPassword />,
       },
       {
         path: appPath.checkBillPageSave(),

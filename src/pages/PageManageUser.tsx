@@ -1,4 +1,10 @@
-import { DeleteOutlined, EditOutlined, TeamOutlined, UserSwitchOutlined } from '@ant-design/icons'
+import {
+  DeleteOutlined,
+  EditOutlined,
+  KeyOutlined,
+  TeamOutlined,
+  UserSwitchOutlined,
+} from '@ant-design/icons'
 import { Avatar, Button, Input, message, Modal, Table, Tag, Tooltip, Typography } from 'antd'
 import { ColumnsType } from 'antd/es/table'
 import { pascalCase } from 'change-case'
@@ -9,7 +15,9 @@ import { appPath } from '../config/app-paths'
 import { EditUserModal } from './manage-user/EditUserModal'
 import { GoogleLinkTag } from './manage-user/GoogleLinkTag'
 import { LineLinkTag } from './manage-user/LineLinkTag'
+import { useCopyResetLink } from './manage-user/use-copy-reset-link'
 import { EnumUserStatus, IUser, useGetMe, UserRole } from '../service'
+import { useAuthConfig } from '../services/auth/config'
 import { useDeleteUser, useGetUsers } from '../services/user/user.query'
 import { checkRole, getDisplayName } from '../utils/helper'
 
@@ -30,6 +38,9 @@ const PageManageUser = () => {
   const { data: me } = useGetMe()
   const { mutate: deleteUser } = useDeleteUser()
   const isSuperAdmin = checkRole(UserRole.SUPER_ADMIN, me?.user?.role)
+  const { data: authConfig } = useAuthConfig()
+  const passwordLoginOff = authConfig?.passwordLoginEnabled === false
+  const { copyResetLink, pendingUserId } = useCopyResetLink()
   const [searchText, setSearchText] = useState('')
   const [editUserTarget, setEditUserTarget] = useState<IUser | null>(null)
 
@@ -128,7 +139,7 @@ const PageManageUser = () => {
       title: 'Action',
       dataIndex: 'action',
       key: 'action',
-      width: 100,
+      width: 140,
       ellipsis: true,
       render: (_, record) => (
         <div className="flex items-center gap-1">
@@ -161,6 +172,31 @@ const PageManageUser = () => {
                   shape="circle"
                   icon={<UserSwitchOutlined />}
                   onClick={() => setEditUserTarget(record)}
+                />
+              </motion.div>
+            </Tooltip>
+          )}
+
+          {isSuperAdmin && record.id !== me?.user?.id && (
+            <Tooltip
+              title={
+                passwordLoginOff
+                  ? 'Password login is turned off'
+                  : 'Copy reset password link (single use, 24h)'
+              }
+            >
+              <motion.div
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.92 }}
+                className="inline-block"
+              >
+                <Button
+                  type="text"
+                  shape="circle"
+                  icon={<KeyOutlined />}
+                  disabled={passwordLoginOff}
+                  loading={pendingUserId === record.id}
+                  onClick={() => void copyResetLink(record.id)}
                 />
               </motion.div>
             </Tooltip>

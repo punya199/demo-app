@@ -109,3 +109,28 @@ export const useUpdateNickname = () => {
     },
   })
 }
+
+export interface ICreatePasswordResetLinkResponse {
+  token: string
+  expiresAt: string
+}
+
+// Super admin only. Each call replaces the user's previous unused link.
+export const useCreatePasswordResetLink = () =>
+  useMutation({
+    mutationFn: async (userId: string) => {
+      const { data } = await apiClient.post<ICreatePasswordResetLinkResponse>(
+        `/users/${userId}/password-reset-link`
+      )
+      return data
+    },
+  })
+
+// Public: the single-use token is the only credential.
+export const useResetPassword = () =>
+  useMutation({
+    mutationFn: async (params: { token: string; newPassword: string }) => {
+      const { data } = await apiClient.post<{ success: boolean }>('/users/reset-password', params)
+      return data
+    },
+  })

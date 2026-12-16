@@ -1,3 +1,10 @@
+## [1.96.1](https://github.com/punya199/demo-app/compare/v1.96.0...v1.96.1) (2026-12-16)
+
+
+### Fix
+
+* keep table page, limit and search in the URL and continue house-rent numbering across pages ([ea7ece1](https://github.com/punya199/demo-app/commit/ea7ece13919d06f99b5a1955a3f39716d8c28b94))
+
 # [1.96.0](https://github.com/punya199/demo-app/compare/v1.95.0...v1.96.0) (2026-12-16)
 
 

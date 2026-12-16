@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { IUser } from '../../service'
 import { apiClient } from '../../utils/api-client'
 import {
@@ -48,7 +48,10 @@ interface IGetHouseRentResponse {
 
 interface IGetHouseRentListResponse {
   houseRents: IHouseRentDataResponse[]
+  hasMore?: boolean
 }
+
+const HOUSE_RENT_PAGE_SIZE = 10
 
 interface IGetHouseRentUserListResponse {
   users: IUser[]
@@ -153,6 +156,22 @@ export const useGetHouseRentList = () => {
       const { data } = await apiClient.get<IGetHouseRentListResponse>(`/house-rents`)
       return data
     },
+  })
+}
+
+// Paged variant for the mobile card list. Shares the ['house-rents'] prefix so
+// useDeleteHouseRent's invalidation refreshes it too.
+export const useGetHouseRentInfiniteList = () => {
+  return useInfiniteQuery({
+    queryKey: ['house-rents', 'infinite'],
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      const { data } = await apiClient.get<IGetHouseRentListResponse>(`/house-rents`, {
+        params: { page: pageParam, limit: HOUSE_RENT_PAGE_SIZE },
+      })
+      return data
+    },
+    getNextPageParam: (lastPage, allPages) => (lastPage.hasMore ? allPages.length + 1 : undefined),
   })
 }
 

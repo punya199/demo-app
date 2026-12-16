@@ -1,3 +1,10 @@
+## [1.96.2](https://github.com/punya199/demo-app/compare/v1.96.1...v1.96.2) (2026-12-16)
+
+
+### Fix
+
+* stop the page background showing below the app on mobile ([6d25d10](https://github.com/punya199/demo-app/commit/6d25d10c53979ed56706b0ee88235c27fedbfea4))
+
 ## [1.96.1](https://github.com/punya199/demo-app/compare/v1.96.0...v1.96.1) (2026-12-16)
 
 

@@ -20,6 +20,7 @@ import { EnumUserStatus, IUser, useGetMe, UserRole } from '../service'
 import { useAuthConfig } from '../services/auth/config'
 import { useDeleteUser, useGetUsers } from '../services/user/user.query'
 import { checkRole, getDisplayName } from '../utils/helper'
+import { useTableQueryParams } from '../utils/use-table-query-params'
 
 const roleColor: Record<UserRole, string> = {
   [UserRole.SUPER_ADMIN]: '#a855f7',
@@ -41,7 +42,7 @@ const PageManageUser = () => {
   const { data: authConfig } = useAuthConfig()
   const passwordLoginOff = authConfig?.passwordLoginEnabled === false
   const { copyResetLink, pendingUserId } = useCopyResetLink()
-  const [searchText, setSearchText] = useState('')
+  const { q: searchText, setQ: setSearchText, getPagination } = useTableQueryParams()
   const [editUserTarget, setEditUserTarget] = useState<IUser | null>(null)
 
   const filteredUsers = useMemo(() => {
@@ -247,6 +248,7 @@ const PageManageUser = () => {
           rowKey={(e) => e.id}
           dataSource={filteredUsers}
           columns={columns}
+          pagination={getPagination(filteredUsers?.length ?? 0)}
           scroll={{ x: 'max-content' }}
         />
       </div>

@@ -2,6 +2,7 @@ import { Table, TableColumnType } from 'antd'
 import dayjs from 'dayjs'
 import { keyBy } from 'lodash'
 import { ReactNode, useMemo } from 'react'
+import { useTableQueryParams } from '../../utils/use-table-query-params'
 import { HouseRentActions } from './HouseRentActions'
 import { getHouseRentTotal } from './house-rent-helper'
 import { IHouseRentDetailData, IHouseRentMemberData } from './house-rent-interface'
@@ -15,6 +16,10 @@ import {
 export const HouseRentTable = ({ title }: { title: ReactNode }) => {
   const { data: houseRentListData, isLoading } = useGetHouseRentList()
   const { data: userOptions } = useGetUserOptions()
+  const { getPagination } = useTableQueryParams()
+  const pagination = getPagination(houseRentListData?.houseRents.length ?? 0)
+  const current = pagination.current ?? 1
+  const pageSize = pagination.pageSize ?? 10
 
   const userOptionsHash = useMemo(
     () => keyBy(userOptions?.options, 'value'),
@@ -27,7 +32,8 @@ export const HouseRentTable = ({ title }: { title: ReactNode }) => {
         title: 'ลำดับ',
         dataIndex: 'id',
         key: 'id',
-        render: (_, __, index) => index + 1,
+        // index counts rows within the current page, so add the rows of the pages before it
+        render: (_, __, index) => (current - 1) * pageSize + index + 1,
       },
       {
         title: 'ชื่อรายการ',
@@ -79,7 +85,7 @@ export const HouseRentTable = ({ title }: { title: ReactNode }) => {
         render: (value) => <HouseRentActions houseRentId={value} />,
       },
     ],
-    [userOptionsHash]
+    [userOptionsHash, current, pageSize]
   )
 
   return (
@@ -90,6 +96,7 @@ export const HouseRentTable = ({ title }: { title: ReactNode }) => {
       dataSource={houseRentListData?.houseRents}
       columns={columns}
       loading={isLoading}
+      pagination={pagination}
     />
   )
 }

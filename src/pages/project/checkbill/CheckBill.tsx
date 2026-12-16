@@ -1,6 +1,6 @@
 import { Button, Divider, Input, message, Modal, Select, SelectProps } from 'antd'
 import { AnimatePresence, motion } from 'motion/react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { MdDelete, MdEdit } from 'react-icons/md'
 import { Link, useNavigate } from 'react-router-dom'
 import { appPath } from '../../../config/app-paths'
@@ -23,22 +23,35 @@ interface CheckBillPorps {
   onSave: (data: SaveBody) => void
 }
 
+// เดิม delay = index * 0.1 ไม่มีเพดาน บิล 20 รายการต้องรอ 2 วินาทีกว่ารายการสุดท้ายจะโผล่
+const staggerDelay = (index: number) => Math.min(index * 0.05, 0.25)
+
+const BillTitleInput = () => {
+  const title = useCheckBillStore((state) => state.title)
+  const setTitle = useCheckBillStore((state) => state.setTitle)
+  return (
+    <Input
+      placeholder="กรุณากรอกชื่อบิล"
+      value={title}
+      onChange={(e) => setTitle(e.target.value)}
+    />
+  )
+}
+
 const CheckBill = (props: CheckBillPorps) => {
   // const [items, setItems] = useState<Item[]>([])
   // const [friends, setFriends] = useState<Friend[]>([])
 
   const navigate = useNavigate()
   const selectRefs = useRef<Record<string, { blur: () => void } | null>>({})
-  const { items, friends, title, setFriends, setItems, setTitle } = useCheckBillStore()
+  // ไม่ subscribe title ตรงๆ - พิมพ์ชื่อบิลทีละตัวจะได้ไม่ re-render รายการ/Select ทั้งหน้า (ดู BillTitleInput)
+  const items = useCheckBillStore((state) => state.items)
+  const friends = useCheckBillStore((state) => state.friends)
+  const setItems = useCheckBillStore((state) => state.setItems)
+  const setFriends = useCheckBillStore((state) => state.setFriends)
+  const hasTitle = useCheckBillStore((state) => !!state.title.trim())
   const [editingItem, setEditingItem] = useState<Item | null>(null)
   const [editingFriend, setEditingFriend] = useState<Friend | null>(null)
-  useEffect(() => {
-    if (props.bill) {
-      setItems(props.bill.items)
-      setFriends(props.bill.friends)
-      setTitle(props.bill.title)
-    }
-  }, [props.bill, setFriends, setItems, setTitle])
 
   const { data: user } = useGetMe()
   // ข้อมูลตัวอย่างให้แก้ไข/บันทึกได้โดยไม่ต้อง login - บิลอื่นยังเช็คสิทธิ์เหมือนเดิม
@@ -174,6 +187,7 @@ const CheckBill = (props: CheckBillPorps) => {
   }, [setFriends, setItems])
 
   const handleSave = useCallback(() => {
+    const title = useCheckBillStore.getState().title
     if (!title.trim()) return
     Modal.confirm({
       title: 'ยืนยันการบันทึก',
@@ -192,7 +206,7 @@ const CheckBill = (props: CheckBillPorps) => {
         }
       },
     })
-  }, [friends, items, title, props, navigate])
+  }, [friends, items, props, navigate])
 
   const friendBill = useMemo(() => {
     const newFriendBill: Record<string, number> = {}
@@ -283,11 +297,7 @@ const CheckBill = (props: CheckBillPorps) => {
       <div className="flex flex-col gap-2 md:gap-4">
         <div className="rounded-lg bg-gray-50 p-4 shadow-sm md:px-8 md:py-4 dark:bg-slate-800">
           <h3 className="mb-2 text-lg font-semibold text-slate-800 dark:text-slate-100">ชื่อบิล</h3>
-          <Input
-            placeholder="กรุณากรอกชื่อบิล"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
+          <BillTitleInput />
         </div>
         <AddItem onAddItem={handleAddItem} items={items} />
         <AddFriends onAddFriend={handleAddFriend} friends={friends} />
@@ -313,7 +323,7 @@ const CheckBill = (props: CheckBillPorps) => {
               scale: 1,
               transition: {
                 duration: 0.5,
-                delay: index * 0.1,
+                delay: staggerDelay(index),
                 type: 'spring',
                 stiffness: 200,
                 damping: 20,
@@ -479,7 +489,7 @@ const CheckBill = (props: CheckBillPorps) => {
                 scale: 1,
                 transition: {
                   duration: 0.6,
-                  delay: index * 0.1,
+                  delay: staggerDelay(index),
                   type: 'spring',
                   stiffness: 200,
                   damping: 25,
@@ -618,7 +628,7 @@ const CheckBill = (props: CheckBillPorps) => {
             {isLoggedIn && (
               <div>
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Button type="primary" onClick={handleSave} disabled={!title.trim()}>
+                  <Button type="primary" onClick={handleSave} disabled={!hasTitle}>
                     Save
                   </Button>
                 </motion.div>

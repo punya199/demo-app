@@ -1,3 +1,10 @@
+# [1.95.0](https://github.com/punya199/demo-app/compare/v1.94.0...v1.95.0) (2026-12-16)
+
+
+### Update
+
+* remove the duplicate app-version meta tag ([cc8d387](https://github.com/punya199/demo-app/commit/cc8d387e3f1071b87ee8e49b8391a5291e2c67cf))
+
 # [1.94.0](https://github.com/punya199/demo-app/compare/v1.93.0...v1.94.0) (2026-12-16)
 
 

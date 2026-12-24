@@ -1,3 +1,10 @@
+# [1.98.0](https://github.com/punya199/demo-app/compare/v1.97.0...v1.98.0) (2026-12-24)
+
+
+### Update
+
+* stack role and status under the username and merge Google and LINE into one column ([d363cee](https://github.com/punya199/demo-app/commit/d363cee0a2427540014870f4f541affb6e4da114))
+
 # [1.97.0](https://github.com/punya199/demo-app/compare/v1.96.2...v1.97.0) (2026-12-24)
 
 

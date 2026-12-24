@@ -6,6 +6,7 @@ import { useMemo } from 'react'
 import { AppInputNumber } from '../../components/AppInputNumber'
 import { IHouseRentFormValues } from './house-rent-interface'
 import { useGetUserOptions } from './house-rent-service'
+import { INT_FORMAT } from './house-rent-helper'
 
 const renderNumber = (value: number | undefined) => {
   if (!value) return '-'
@@ -277,51 +278,57 @@ export const HouseRentReportSummary = () => {
               </Table.Summary.Cell>
               <Table.Summary.Cell index={1} align="right">
                 <Typography.Text strong>
-                  {sumBy(data, 'houseRent').toLocaleString()}
+                  {sumBy(data, 'houseRent').toLocaleString(undefined, INT_FORMAT)}
                 </Typography.Text>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={2} align="right">
                 <Typography.Text strong>
-                  {sumBy(data, 'airCondition').toLocaleString()}
+                  {sumBy(data, 'airCondition').toLocaleString(undefined, INT_FORMAT)}
                 </Typography.Text>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={3} align="right">
-                <Typography.Text strong>{sumBy(data, 'internet').toLocaleString()}</Typography.Text>
+                <Typography.Text strong>
+                  {sumBy(data, 'internet').toLocaleString(undefined, INT_FORMAT)}
+                </Typography.Text>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={4} align="right">
-                <Typography.Text strong>{sumBy(data, 'water').toLocaleString()}</Typography.Text>
+                <Typography.Text strong>
+                  {sumBy(data, 'water').toLocaleString(undefined, INT_FORMAT)}
+                </Typography.Text>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={5} align="right">
                 <Typography.Text strong>
-                  {sumBy(data, 'electricity').toLocaleString()}
+                  {sumBy(data, 'electricity').toLocaleString(undefined, INT_FORMAT)}
                 </Typography.Text>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={6} align="right">
                 <Typography.Text strong>
-                  {sumBy(data, 'electricityShare').toLocaleString()}
+                  {sumBy(data, 'electricityShare').toLocaleString(undefined, INT_FORMAT)}
                 </Typography.Text>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={7} align="right">
                 <Typography.Text strong>
-                  {sumBy(data, 'paymentFee').toLocaleString()}
+                  {sumBy(data, 'paymentFee').toLocaleString(undefined, INT_FORMAT)}
                 </Typography.Text>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={8} align="right">
-                <Typography.Text strong>{sumBy(data, 'total').toLocaleString()}</Typography.Text>
+                <Typography.Text strong>
+                  {sumBy(data, 'total').toLocaleString(undefined, INT_FORMAT)}
+                </Typography.Text>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={9} align="right">
                 <Typography.Text strong>
-                  {sumBy(data, 'deductInternet').toLocaleString()}
+                  {sumBy(data, 'deductInternet').toLocaleString(undefined, INT_FORMAT)}
                 </Typography.Text>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={10} align="right">
                 <Typography.Text strong>
-                  {sumBy(data, 'deductElectricity').toLocaleString()}
+                  {sumBy(data, 'deductElectricity').toLocaleString(undefined, INT_FORMAT)}
                 </Typography.Text>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={11} align="right">
                 <Typography.Text strong>
-                  {sumBy(data, 'totalAfterDeduct').toLocaleString()}
+                  {sumBy(data, 'totalAfterDeduct').toLocaleString(undefined, INT_FORMAT)}
                 </Typography.Text>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={12} align="right"></Table.Summary.Cell>

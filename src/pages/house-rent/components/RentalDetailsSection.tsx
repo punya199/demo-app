@@ -2,6 +2,7 @@ import { Table } from 'antd'
 import { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 import { IHouseRentDetailData } from '../house-rent-interface'
+import { INT_FORMAT } from '../house-rent-helper'
 
 interface IRentalDetailsSectionProps {
   rents: IHouseRentDetailData[]
@@ -21,7 +22,7 @@ export const RentalDetailsSection = ({ rents }: IRentalDetailsSectionProps) => {
       title: 'House Rent',
       dataIndex: 'houseRentPrice',
       key: 'houseRentPrice',
-      render: (price: number) => `฿${price.toLocaleString()}`,
+      render: (price: number) => `฿${price.toLocaleString(undefined, INT_FORMAT)}`,
       align: 'right',
       width: '25%',
     },
@@ -29,7 +30,7 @@ export const RentalDetailsSection = ({ rents }: IRentalDetailsSectionProps) => {
       title: 'Water',
       dataIndex: 'waterPrice',
       key: 'waterPrice',
-      render: (price: number) => `฿${price.toLocaleString()}`,
+      render: (price: number) => `฿${price.toLocaleString(undefined, INT_FORMAT)}`,
       align: 'right',
       width: '20%',
     },
@@ -38,9 +39,9 @@ export const RentalDetailsSection = ({ rents }: IRentalDetailsSectionProps) => {
       key: 'electricity',
       render: (_, record) => (
         <div className="text-right">
-          <div>฿{record.electricity.totalPrice.toLocaleString()}</div>
+          <div>฿{record.electricity.totalPrice.toLocaleString(undefined, INT_FORMAT)}</div>
           <div className="text-xs text-gray-500 dark:text-slate-400">
-            {record.electricity.unit.toLocaleString()} kWh
+            {record.electricity.unit.toLocaleString(undefined, INT_FORMAT)} kWh
           </div>
         </div>
       ),
@@ -52,7 +53,11 @@ export const RentalDetailsSection = ({ rents }: IRentalDetailsSectionProps) => {
       key: 'total',
       render: (_, record) => {
         const total = record.houseRentPrice + record.waterPrice + record.electricity.totalPrice
-        return <div className="text-right font-semibold">฿{total.toLocaleString()}</div>
+        return (
+          <div className="text-right font-semibold">
+            ฿{total.toLocaleString(undefined, INT_FORMAT)}
+          </div>
+        )
       },
       align: 'right',
       width: '10%',
@@ -91,21 +96,21 @@ export const RentalDetailsSection = ({ rents }: IRentalDetailsSectionProps) => {
               <Table.Summary.Row className="bg-gray-50 font-semibold dark:bg-slate-800/60">
                 <Table.Summary.Cell index={0}>Total</Table.Summary.Cell>
                 <Table.Summary.Cell index={1} align="right">
-                  ฿{totals.houseRent.toLocaleString()}
+                  ฿{totals.houseRent.toLocaleString(undefined, INT_FORMAT)}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={2} align="right">
-                  ฿{totals.water.toLocaleString()}
+                  ฿{totals.water.toLocaleString(undefined, INT_FORMAT)}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={3} align="right">
                   <div>
-                    <div>฿{totals.electricity.toLocaleString()}</div>
+                    <div>฿{totals.electricity.toLocaleString(undefined, INT_FORMAT)}</div>
                     <div className="text-xs text-gray-500 dark:text-slate-400">
-                      {totals.electricityUnits.toLocaleString()} kWh
+                      {totals.electricityUnits.toLocaleString(undefined, INT_FORMAT)} kWh
                     </div>
                   </div>
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={4} align="right" className="font-bold">
-                  ฿{grandTotal.toLocaleString()}
+                  ฿{grandTotal.toLocaleString(undefined, INT_FORMAT)}
                 </Table.Summary.Cell>
               </Table.Summary.Row>
             </Table.Summary>
@@ -125,26 +130,30 @@ export const RentalDetailsSection = ({ rents }: IRentalDetailsSectionProps) => {
               <div className="space-y-2">
                 <div className="flex justify-between">
                   <span>House Rent:</span>
-                  <span className="font-medium">฿{rent.houseRentPrice.toLocaleString()}</span>
+                  <span className="font-medium">
+                    ฿{rent.houseRentPrice.toLocaleString(undefined, INT_FORMAT)}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Water:</span>
-                  <span className="font-medium">฿{rent.waterPrice.toLocaleString()}</span>
+                  <span className="font-medium">
+                    ฿{rent.waterPrice.toLocaleString(undefined, INT_FORMAT)}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Electricity:</span>
                   <div className="text-right">
                     <div className="font-medium">
-                      ฿{rent.electricity.totalPrice.toLocaleString()}
+                      ฿{rent.electricity.totalPrice.toLocaleString(undefined, INT_FORMAT)}
                     </div>
                     <div className="text-xs text-gray-500 dark:text-slate-400">
-                      {rent.electricity.unit.toLocaleString()} kWh
+                      {rent.electricity.unit.toLocaleString(undefined, INT_FORMAT)} kWh
                     </div>
                   </div>
                 </div>
                 <div className="flex justify-between border-t pt-2 font-semibold">
                   <span>Total:</span>
-                  <span>฿{total.toLocaleString()}</span>
+                  <span>฿{total.toLocaleString(undefined, INT_FORMAT)}</span>
                 </div>
               </div>
             </div>
@@ -159,24 +168,30 @@ export const RentalDetailsSection = ({ rents }: IRentalDetailsSectionProps) => {
           <div className="space-y-2">
             <div className="flex justify-between">
               <span>House Rent:</span>
-              <span className="font-medium">฿{totals.houseRent.toLocaleString()}</span>
+              <span className="font-medium">
+                ฿{totals.houseRent.toLocaleString(undefined, INT_FORMAT)}
+              </span>
             </div>
             <div className="flex justify-between">
               <span>Water:</span>
-              <span className="font-medium">฿{totals.water.toLocaleString()}</span>
+              <span className="font-medium">
+                ฿{totals.water.toLocaleString(undefined, INT_FORMAT)}
+              </span>
             </div>
             <div className="flex justify-between">
               <span>Electricity:</span>
               <div className="text-right">
-                <div className="font-medium">฿{totals.electricity.toLocaleString()}</div>
+                <div className="font-medium">
+                  ฿{totals.electricity.toLocaleString(undefined, INT_FORMAT)}
+                </div>
                 <div className="text-xs text-gray-500 dark:text-slate-400">
-                  {totals.electricityUnits.toLocaleString()} kWh
+                  {totals.electricityUnits.toLocaleString(undefined, INT_FORMAT)} kWh
                 </div>
               </div>
             </div>
             <div className="flex justify-between border-t pt-2 text-lg font-bold">
               <span>Grand Total:</span>
-              <span>฿{grandTotal.toLocaleString()}</span>
+              <span>฿{grandTotal.toLocaleString(undefined, INT_FORMAT)}</span>
             </div>
           </div>
         </div>

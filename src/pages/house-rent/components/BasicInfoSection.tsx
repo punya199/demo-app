@@ -1,4 +1,5 @@
 import { IHouseRentFormValues } from '../house-rent-interface'
+import { INT_FORMAT } from '../house-rent-helper'
 
 interface IBasicInfoSectionProps {
   data: IHouseRentFormValues
@@ -13,15 +14,15 @@ export const BasicInfoSection = ({ data }: IBasicInfoSectionProps) => {
     },
     {
       label: 'Base House Rent',
-      value: `฿${data.baseHouseRent.toLocaleString()}`,
+      value: `฿${data.baseHouseRent.toLocaleString(undefined, INT_FORMAT)}`,
     },
     {
       label: 'Payment Fee',
-      value: `฿${data.paymentFee.toLocaleString()}`,
+      value: `฿${data.paymentFee.toLocaleString(undefined, INT_FORMAT)}`,
     },
     {
       label: 'Internet (per month)',
-      value: `฿${data.internet.pricePerMonth.toLocaleString()}`,
+      value: `฿${data.internet.pricePerMonth.toLocaleString(undefined, INT_FORMAT)}`,
     },
     {
       label: 'Air Condition (per unit)',

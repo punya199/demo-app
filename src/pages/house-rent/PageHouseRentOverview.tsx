@@ -26,6 +26,7 @@ import {
   useGetHouseRentOverview,
   useGetHouseRentUserList,
 } from './house-rent-service'
+import { INT_FORMAT } from './house-rent-helper'
 
 type IOverviewChartProps = {
   title: string
@@ -162,12 +163,16 @@ const OverviewChart = (props: IOverviewChartProps) => {
         >
           <CartesianGrid strokeDasharray="3 3" stroke={token.colorBorderSecondary} />
           <XAxis dataKey="title" {...axisProps} />
-          <YAxis width="auto" tickFormatter={(value) => value.toLocaleString()} {...axisProps} />
+          <YAxis
+            width="auto"
+            tickFormatter={(value) => value.toLocaleString(undefined, INT_FORMAT)}
+            {...axisProps}
+          />
           <Tooltip
             formatter={(value) =>
               value.toLocaleString('th-TH', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0,
               })
             }
             contentStyle={{

@@ -12,6 +12,7 @@ import { RentalDetailsSection } from './components/RentalDetailsSection'
 import { calculateElectricitySummary, mapAttachmentToUploadFile } from './house-rent-helper'
 import { IHouseRentFormValues } from './house-rent-interface'
 import { useGetHouseRent } from './house-rent-service'
+import { INT_FORMAT } from './house-rent-helper'
 
 export const PageHouseRentSummary = () => {
   const { houseRentId } = useParams<{ houseRentId: string }>()
@@ -126,7 +127,11 @@ export const PageHouseRentSummary = () => {
                       Total Units:
                     </span>
                     <span className="ml-2 font-semibold">
-                      {summaryData.electricitySummary.totalUnit.toLocaleString()} kWh
+                      {summaryData.electricitySummary.totalUnit.toLocaleString(
+                        undefined,
+                        INT_FORMAT
+                      )}{' '}
+                      kWh
                     </span>
                   </div>
                   <div>
@@ -134,7 +139,11 @@ export const PageHouseRentSummary = () => {
                       Total Price:
                     </span>
                     <span className="ml-2 font-semibold">
-                      ฿{summaryData.electricitySummary.totalPrice.toLocaleString()}
+                      ฿
+                      {summaryData.electricitySummary.totalPrice.toLocaleString(
+                        undefined,
+                        INT_FORMAT
+                      )}
                     </span>
                   </div>
                   <div>
@@ -150,7 +159,11 @@ export const PageHouseRentSummary = () => {
                       Shared Units:
                     </span>
                     <span className="ml-2 font-semibold">
-                      {summaryData.electricitySummary.shareUnit.toLocaleString()} kWh
+                      {summaryData.electricitySummary.shareUnit.toLocaleString(
+                        undefined,
+                        INT_FORMAT
+                      )}{' '}
+                      kWh
                     </span>
                   </div>
                 </div>

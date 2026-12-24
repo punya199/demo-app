@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { v4 } from 'uuid'
 import { CustomCell, ICustomCellInputType } from './CustomCell'
 import { IHouseRentDetailData, IHouseRentFormValues } from './house-rent-interface'
+import { INT_FORMAT } from './house-rent-helper'
 
 interface IHouseRentDetailTableFieldProps {
   value?: IHouseRentDetailData[]
@@ -201,20 +202,22 @@ export const HouseRentDetailTableField = (props: IHouseRentDetailTableFieldProps
             <Table.Summary.Cell index={0} align="center" />
             <Table.Summary.Cell index={1} align="right">
               <Typography.Text strong>
-                {sumBy(data, 'houseRentPrice')?.toLocaleString()}
+                {sumBy(data, 'houseRentPrice')?.toLocaleString(undefined, INT_FORMAT)}
               </Typography.Text>
             </Table.Summary.Cell>
             <Table.Summary.Cell index={2} align="right">
-              <Typography.Text strong>{sumBy(data, 'waterPrice').toLocaleString()}</Typography.Text>
+              <Typography.Text strong>
+                {sumBy(data, 'waterPrice').toLocaleString(undefined, INT_FORMAT)}
+              </Typography.Text>
             </Table.Summary.Cell>
             <Table.Summary.Cell index={3} align="right">
               <Typography.Text strong>
-                {sumBy(data, 'electricity.totalPrice').toLocaleString()}
+                {sumBy(data, 'electricity.totalPrice').toLocaleString(undefined, INT_FORMAT)}
               </Typography.Text>
             </Table.Summary.Cell>
             <Table.Summary.Cell index={4} align="right">
               <Typography.Text strong>
-                {sumBy(data, 'electricity.unit').toLocaleString()}
+                {sumBy(data, 'electricity.unit').toLocaleString(undefined, INT_FORMAT)}
               </Typography.Text>
             </Table.Summary.Cell>
             <Table.Summary.Cell index={5} align="center" />
@@ -231,7 +234,7 @@ export const HouseRentDetailTableField = (props: IHouseRentDetailTableFieldProps
         return (
           <Flex gap={12} justify="end">
             <Typography.Title level={5}>
-              {`*** สรุปยอด ค่าเช่าบ้าน ${totalHouseRent.toLocaleString()} บาท + ค่าไฟ ${totalElectricity.toLocaleString()} บาท + ค่าอินเทอร์เน็ต ${totalInternet.toLocaleString()} บาท = ${total.toLocaleString()} บาท`}
+              {`*** สรุปยอด ค่าเช่าบ้าน ${totalHouseRent.toLocaleString(undefined, INT_FORMAT)} บาท + ค่าไฟ ${totalElectricity.toLocaleString(undefined, INT_FORMAT)} บาท + ค่าอินเทอร์เน็ต ${totalInternet.toLocaleString(undefined, INT_FORMAT)} บาท = ${total.toLocaleString(undefined, INT_FORMAT)} บาท`}
             </Typography.Title>
           </Flex>
         )

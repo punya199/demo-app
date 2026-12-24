@@ -94,48 +94,34 @@ const PageManageUser = () => {
               {displayName !== username && (
                 <span className="text-xs text-slate-500 dark:text-slate-400">{username}</span>
               )}
+              <div className="mt-1 flex flex-col items-start gap-1">
+                <Tag color={roleColor[record.role]} className="!m-0 !rounded-full">
+                  {pascalCase(record.role)}
+                </Tag>
+                <Tag color={statusColor[record.status]} className="!m-0 !rounded-full">
+                  {pascalCase(record.status)}
+                </Tag>
+              </div>
             </div>
           </div>
         )
       },
     },
     {
-      title: 'Role',
-      dataIndex: 'role',
-      key: 'role',
-      width: 140,
-      ellipsis: true,
-      render: (role: UserRole) => (
-        <Tag color={roleColor[role]} className="!rounded-full">
-          {pascalCase(role)}
-        </Tag>
-      ),
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      width: 140,
-      ellipsis: true,
-      render: (status: EnumUserStatus) => (
-        <Tag color={statusColor[status]} className="!rounded-full">
-          {pascalCase(status)}
-        </Tag>
-      ),
-    },
-    {
-      title: 'Google',
-      dataIndex: 'googleEmail',
-      key: 'google',
+      title: 'Linked accounts',
+      key: 'linkedAccounts',
       render: (_, record) => (
-        <GoogleLinkTag linked={record.googleLinked} email={record.googleEmail} />
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <span className="w-12 text-xs text-slate-500 dark:text-slate-400">Google</span>
+            <GoogleLinkTag linked={record.googleLinked} email={record.googleEmail} />
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="w-12 text-xs text-slate-500 dark:text-slate-400">LINE</span>
+            <LineLinkTag linked={record.lineLinked} email={record.lineEmail} />
+          </div>
+        </div>
       ),
-    },
-    {
-      title: 'LINE',
-      dataIndex: 'lineEmail',
-      key: 'line',
-      render: (_, record) => <LineLinkTag linked={record.lineLinked} email={record.lineEmail} />,
     },
     {
       title: 'Latest sign in',
@@ -236,7 +222,7 @@ const PageManageUser = () => {
   ]
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-4 md:p-6">
+    <div className="w-full space-y-6 p-4 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <TeamOutlined className="text-xl text-blue-600 dark:text-blue-400" />

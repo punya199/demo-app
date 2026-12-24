@@ -17,7 +17,9 @@ export const HouseRentAttachments = ({ viewMode }: { viewMode?: boolean }) => {
   const [rentId, setRentId] = useState<string>()
 
   const rentIndex = rents?.findIndex((rent) => rent.id === rentId) ?? -1
-  const prevRentId = Form.useWatch('prevRentDetailId', form)
+  // preserve: the field is only registered while the picker is rendered, but read-only mode still
+  // needs the saved value to decide whether to show it.
+  const prevRentId = Form.useWatch('prevRentDetailId', { form, preserve: true })
   const { data: prevRentOptions } = useGetPrevRentOptions(Form.useWatch('id', form))
   const prevFiles = prevRentOptions
     ?.find((option) => option.value === prevRentId)
@@ -49,7 +51,7 @@ export const HouseRentAttachments = ({ viewMode }: { viewMode?: boolean }) => {
           )}
         </Col>
       </Row>
-      {!viewMode && (
+      {(!viewMode || prevRentId) && (
         <>
           <Typography.Text strong>ดูไฟล์จากเดือนก่อนหน้า</Typography.Text>
           <Form.Item name="prevRentDetailId" className="mt-1">

@@ -1,3 +1,14 @@
+# [1.97.0](https://github.com/punya199/demo-app/compare/v1.96.2...v1.97.0) (2026-12-24)
+
+
+### Fix
+
+* show whole numbers in house rent UI and coerce decimal strings so totals sum correctly ([5ad674e](https://github.com/punya199/demo-app/commit/5ad674e91798f06d5e4cb51f57f227a83e8a2a12))
+
+### New
+
+* show latest sign in time on the manage users page ([3118d2e](https://github.com/punya199/demo-app/commit/3118d2eb413c22108fd5df891f430c7dd15ca01b))
+
 ## [1.96.2](https://github.com/punya199/demo-app/compare/v1.96.1...v1.96.2) (2026-12-16)
 
 

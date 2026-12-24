@@ -48,6 +48,7 @@ export interface IUser {
   createdAt: string
   updatedAt: string
   deletedAt: string
+  latestSignInAt?: string | null
   // Only on the admin users list (GET /users).
   googleLinked?: boolean
   googleEmail?: string | null

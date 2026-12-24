@@ -8,6 +8,7 @@ import {
 import { Avatar, Button, Input, message, Modal, Table, Tag, Tooltip, Typography } from 'antd'
 import { ColumnsType } from 'antd/es/table'
 import { pascalCase } from 'change-case'
+import dayjs from 'dayjs'
 import { motion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -135,6 +136,15 @@ const PageManageUser = () => {
       dataIndex: 'lineEmail',
       key: 'line',
       render: (_, record) => <LineLinkTag linked={record.lineLinked} email={record.lineEmail} />,
+    },
+    {
+      title: 'Latest sign in',
+      dataIndex: 'latestSignInAt',
+      key: 'latestSignInAt',
+      width: 170,
+      sorter: (a, b) =>
+        dayjs(a.latestSignInAt ?? 0).valueOf() - dayjs(b.latestSignInAt ?? 0).valueOf(),
+      render: (value?: string | null) => (value ? dayjs(value).format('DD/MM/YYYY HH:mm') : '-'),
     },
     {
       title: 'Action',

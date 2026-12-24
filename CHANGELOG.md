@@ -1,3 +1,10 @@
+## [1.98.1](https://github.com/punya199/demo-app/compare/v1.98.0...v1.98.1) (2026-12-24)
+
+
+### Fix
+
+* show the saved previous-month files to read-only users on the house rent page ([6bccdef](https://github.com/punya199/demo-app/commit/6bccdef83656560920effbb3d34634598bc3ab7c))
+
 # [1.98.0](https://github.com/punya199/demo-app/compare/v1.97.0...v1.98.0) (2026-12-24)
 
 

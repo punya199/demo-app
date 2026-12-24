@@ -59,6 +59,9 @@ const uploadIds = (files?: UploadFile[]) =>
     .compact()
     .value()
 
+// Whole numbers only: the house rent UI shows no decimals.
+export const INT_FORMAT = { maximumFractionDigits: 0 }
+
 export const buildSaveParams = (data: IHouseRentFormValues): ISaveHouseRentParams => ({
   ...omit(data, 'attachments'),
   attachmentIds: uploadIds(data.attachments),

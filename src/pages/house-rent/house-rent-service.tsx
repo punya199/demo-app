@@ -53,6 +53,23 @@ interface IGetHouseRentListResponse {
 
 const HOUSE_RENT_PAGE_SIZE = 10
 
+// Postgres `decimal` columns arrive as strings ("0.00"), which makes sums concatenate
+// ("0.00" + 1913 = "0.001913"). Coerce them to numbers once, where the data enters the UI.
+const normalizeHouseRent = <T extends Partial<IHouseRentDataResponse>>(houseRent: T): T => ({
+  ...houseRent,
+  ...(houseRent.baseHouseRent !== undefined && {
+    baseHouseRent: Number(houseRent.baseHouseRent),
+  }),
+  ...(houseRent.paymentFee !== undefined && { paymentFee: Number(houseRent.paymentFee) }),
+  ...(houseRent.rents && {
+    rents: houseRent.rents.map((rent) => ({
+      ...rent,
+      houseRentPrice: Number(rent.houseRentPrice),
+      waterPrice: Number(rent.waterPrice),
+    })),
+  }),
+})
+
 interface IGetHouseRentUserListResponse {
   users: IUser[]
 }
@@ -100,7 +117,7 @@ export const useGetHouseRent = (houseRentId?: string) => {
     queryKey: ['house-rents', houseRentId],
     queryFn: async () => {
       const { data } = await apiClient.get<IGetHouseRentResponse>(`/house-rents/${houseRentId}`)
-      return data
+      return { houseRent: normalizeHouseRent(data.houseRent) }
     },
     enabled: !!houseRentId,
   })
@@ -154,7 +171,7 @@ export const useGetHouseRentList = () => {
     queryKey: ['house-rents'],
     queryFn: async () => {
       const { data } = await apiClient.get<IGetHouseRentListResponse>(`/house-rents`)
-      return data
+      return { ...data, houseRents: data.houseRents.map(normalizeHouseRent) }
     },
   })
 }
@@ -169,7 +186,7 @@ export const useGetHouseRentInfiniteList = () => {
       const { data } = await apiClient.get<IGetHouseRentListResponse>(`/house-rents`, {
         params: { page: pageParam, limit: HOUSE_RENT_PAGE_SIZE },
       })
-      return data
+      return { ...data, houseRents: data.houseRents.map(normalizeHouseRent) }
     },
     getNextPageParam: (lastPage, allPages) => (lastPage.hasMore ? allPages.length + 1 : undefined),
   })

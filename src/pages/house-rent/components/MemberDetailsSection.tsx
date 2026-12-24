@@ -5,6 +5,7 @@ import { chain, filter, keyBy, round, sumBy } from 'lodash'
 import { useMemo } from 'react'
 import { IHouseRentFormValues, IHouseRentMemberData } from '../house-rent-interface'
 import { useGetUserOptions } from '../house-rent-service'
+import { INT_FORMAT } from '../house-rent-helper'
 
 interface IMemberDetailsSectionProps {
   data: IHouseRentFormValues
@@ -135,7 +136,7 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
       key: 'houseRent',
       width: '10%',
       align: 'right',
-      render: (value: number) => `฿${value.toLocaleString()}`,
+      render: (value: number) => `฿${value.toLocaleString(undefined, INT_FORMAT)}`,
     },
     {
       title: 'Air Condition',
@@ -143,7 +144,7 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
       key: 'airCondition',
       width: '10%',
       align: 'right',
-      render: (value: number) => `฿${value.toLocaleString()}`,
+      render: (value: number) => `฿${value.toLocaleString(undefined, INT_FORMAT)}`,
     },
     {
       title: 'Internet',
@@ -151,7 +152,7 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
       key: 'internet',
       width: '8%',
       align: 'right',
-      render: (value: number) => `฿${value.toLocaleString()}`,
+      render: (value: number) => `฿${value.toLocaleString(undefined, INT_FORMAT)}`,
     },
     {
       title: 'Water',
@@ -159,7 +160,7 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
       key: 'water',
       width: '8%',
       align: 'right',
-      render: (value: number) => `฿${value.toLocaleString()}`,
+      render: (value: number) => `฿${value.toLocaleString(undefined, INT_FORMAT)}`,
     },
     {
       title: 'Electricity',
@@ -167,7 +168,7 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
       key: 'electricity',
       width: '10%',
       align: 'right',
-      render: (value: number) => `฿${value.toLocaleString()}`,
+      render: (value: number) => `฿${value.toLocaleString(undefined, INT_FORMAT)}`,
     },
     {
       title: 'Electricity Share',
@@ -175,7 +176,7 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
       key: 'electricityShare',
       width: '10%',
       align: 'right',
-      render: (value: number) => `฿${value.toLocaleString()}`,
+      render: (value: number) => `฿${value.toLocaleString(undefined, INT_FORMAT)}`,
     },
     {
       title: 'Payment Fee',
@@ -183,7 +184,7 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
       key: 'paymentFee',
       width: '8%',
       align: 'right',
-      render: (value: number) => `฿${value.toLocaleString()}`,
+      render: (value: number) => `฿${value.toLocaleString(undefined, INT_FORMAT)}`,
     },
     {
       title: 'Total',
@@ -191,7 +192,9 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
       key: 'total',
       width: '10%',
       align: 'right',
-      render: (value: number) => <div className="font-semibold">฿{value.toLocaleString()}</div>,
+      render: (value: number) => (
+        <div className="font-semibold">฿{value.toLocaleString(undefined, INT_FORMAT)}</div>
+      ),
     },
     {
       title: 'Deduct Internet',
@@ -199,7 +202,8 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
       key: 'deductInternet',
       width: '8%',
       align: 'right',
-      render: (value: number) => (value > 0 ? `-฿${value.toLocaleString()}` : '-'),
+      render: (value: number) =>
+        value > 0 ? `-฿${value.toLocaleString(undefined, INT_FORMAT)}` : '-',
     },
     {
       title: 'Deduct Electricity',
@@ -207,7 +211,8 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
       key: 'deductElectricity',
       width: '8%',
       align: 'right',
-      render: (value: number) => (value > 0 ? `-฿${value.toLocaleString()}` : '-'),
+      render: (value: number) =>
+        value > 0 ? `-฿${value.toLocaleString(undefined, INT_FORMAT)}` : '-',
     },
     {
       title: 'Final Total',
@@ -216,7 +221,9 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
       width: '10%',
       align: 'right',
       render: (value: number) => (
-        <div className="font-bold text-blue-600 dark:text-blue-400">฿{value.toLocaleString()}</div>
+        <div className="font-bold text-blue-600 dark:text-blue-400">
+          ฿{value.toLocaleString(undefined, INT_FORMAT)}
+        </div>
       ),
     },
     {
@@ -227,7 +234,7 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
       align: 'right',
       render: (value: number) => (
         <div className="font-semibold text-green-600 dark:text-green-400">
-          ฿{value.toLocaleString()}
+          ฿{value.toLocaleString(undefined, INT_FORMAT)}
         </div>
       ),
     },
@@ -267,41 +274,41 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
               <Table.Summary.Row className="bg-gray-50 font-semibold dark:bg-slate-800/60">
                 <Table.Summary.Cell index={0}>Total</Table.Summary.Cell>
                 <Table.Summary.Cell index={1} align="right">
-                  ฿{totals.houseRent.toLocaleString()}
+                  ฿{totals.houseRent.toLocaleString(undefined, INT_FORMAT)}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={2} align="right">
-                  ฿{totals.airCondition.toLocaleString()}
+                  ฿{totals.airCondition.toLocaleString(undefined, INT_FORMAT)}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={3} align="right">
-                  ฿{totals.internet.toLocaleString()}
+                  ฿{totals.internet.toLocaleString(undefined, INT_FORMAT)}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={4} align="right">
-                  ฿{totals.water.toLocaleString()}
+                  ฿{totals.water.toLocaleString(undefined, INT_FORMAT)}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={5} align="right">
-                  ฿{totals.electricity.toLocaleString()}
+                  ฿{totals.electricity.toLocaleString(undefined, INT_FORMAT)}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={6} align="right">
-                  ฿{totals.electricityShare.toLocaleString()}
+                  ฿{totals.electricityShare.toLocaleString(undefined, INT_FORMAT)}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={7} align="right">
-                  ฿{totals.paymentFee.toLocaleString()}
+                  ฿{totals.paymentFee.toLocaleString(undefined, INT_FORMAT)}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={8} align="right" className="font-bold">
-                  ฿{totals.total.toLocaleString()}
+                  ฿{totals.total.toLocaleString(undefined, INT_FORMAT)}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={9} align="right">
-                  -฿{totals.deductInternet.toLocaleString()}
+                  -฿{totals.deductInternet.toLocaleString(undefined, INT_FORMAT)}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={10} align="right">
-                  -฿{totals.deductElectricity.toLocaleString()}
+                  -฿{totals.deductElectricity.toLocaleString(undefined, INT_FORMAT)}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell
                   index={11}
                   align="right"
                   className="font-bold text-blue-600 dark:text-blue-400"
                 >
-                  ฿{totals.totalAfterDeduct.toLocaleString()}
+                  ฿{totals.totalAfterDeduct.toLocaleString(undefined, INT_FORMAT)}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={12} align="right"></Table.Summary.Cell>
               </Table.Summary.Row>
@@ -327,35 +334,49 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
               <div className="grid grid-cols-2 gap-2 text-sm">
                 <div className="flex justify-between">
                   <span>House Rent:</span>
-                  <span className="font-medium">฿{member.houseRent.toLocaleString()}</span>
+                  <span className="font-medium">
+                    ฿{member.houseRent.toLocaleString(undefined, INT_FORMAT)}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Air Condition:</span>
-                  <span className="font-medium">฿{member.airCondition.toLocaleString()}</span>
+                  <span className="font-medium">
+                    ฿{member.airCondition.toLocaleString(undefined, INT_FORMAT)}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Internet:</span>
-                  <span className="font-medium">฿{member.internet.toLocaleString()}</span>
+                  <span className="font-medium">
+                    ฿{member.internet.toLocaleString(undefined, INT_FORMAT)}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Water:</span>
-                  <span className="font-medium">฿{member.water.toLocaleString()}</span>
+                  <span className="font-medium">
+                    ฿{member.water.toLocaleString(undefined, INT_FORMAT)}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Electricity:</span>
-                  <span className="font-medium">฿{member.electricity.toLocaleString()}</span>
+                  <span className="font-medium">
+                    ฿{member.electricity.toLocaleString(undefined, INT_FORMAT)}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Electricity Share:</span>
-                  <span className="font-medium">฿{member.electricityShare.toLocaleString()}</span>
+                  <span className="font-medium">
+                    ฿{member.electricityShare.toLocaleString(undefined, INT_FORMAT)}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Payment Fee:</span>
-                  <span className="font-medium">฿{member.paymentFee.toLocaleString()}</span>
+                  <span className="font-medium">
+                    ฿{member.paymentFee.toLocaleString(undefined, INT_FORMAT)}
+                  </span>
                 </div>
                 <div className="flex justify-between font-semibold">
                   <span>Total:</span>
-                  <span>฿{member.total.toLocaleString()}</span>
+                  <span>฿{member.total.toLocaleString(undefined, INT_FORMAT)}</span>
                 </div>
               </div>
 
@@ -368,7 +389,7 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
                     <div className="flex justify-between text-sm">
                       <span>Internet:</span>
                       <span className="text-red-600 dark:text-red-400">
-                        -฿{member.deductInternet.toLocaleString()}
+                        -฿{member.deductInternet.toLocaleString(undefined, INT_FORMAT)}
                       </span>
                     </div>
                   )}
@@ -376,7 +397,7 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
                     <div className="flex justify-between text-sm">
                       <span>Electricity:</span>
                       <span className="text-red-600 dark:text-red-400">
-                        -฿{member.deductElectricity.toLocaleString()}
+                        -฿{member.deductElectricity.toLocaleString(undefined, INT_FORMAT)}
                       </span>
                     </div>
                   )}
@@ -387,13 +408,13 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
                 <div className="flex items-center justify-between">
                   <span className="font-semibold">Final Total:</span>
                   <span className="text-lg font-bold text-blue-600 dark:text-blue-400">
-                    ฿{member.totalAfterDeduct.toLocaleString()}
+                    ฿{member.totalAfterDeduct.toLocaleString(undefined, INT_FORMAT)}
                   </span>
                 </div>
                 <div className="mt-1 flex items-center justify-between">
                   <span className="text-sm text-gray-600 dark:text-slate-300">Per Month:</span>
                   <span className="text-sm font-semibold text-green-600 dark:text-green-400">
-                    ฿{member.totalSeparate.toLocaleString()}
+                    ฿{member.totalSeparate.toLocaleString(undefined, INT_FORMAT)}
                   </span>
                 </div>
               </div>
@@ -410,34 +431,46 @@ export const MemberDetailsSection = ({ data }: IMemberDetailsSectionProps) => {
             <div className="grid grid-cols-2 gap-2">
               <div className="flex justify-between">
                 <span>House Rent:</span>
-                <span className="font-medium">฿{totals.houseRent.toLocaleString()}</span>
+                <span className="font-medium">
+                  ฿{totals.houseRent.toLocaleString(undefined, INT_FORMAT)}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span>Air Condition:</span>
-                <span className="font-medium">฿{totals.airCondition.toLocaleString()}</span>
+                <span className="font-medium">
+                  ฿{totals.airCondition.toLocaleString(undefined, INT_FORMAT)}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span>Internet:</span>
-                <span className="font-medium">฿{totals.internet.toLocaleString()}</span>
+                <span className="font-medium">
+                  ฿{totals.internet.toLocaleString(undefined, INT_FORMAT)}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span>Water:</span>
-                <span className="font-medium">฿{totals.water.toLocaleString()}</span>
+                <span className="font-medium">
+                  ฿{totals.water.toLocaleString(undefined, INT_FORMAT)}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span>Electricity:</span>
-                <span className="font-medium">฿{totals.electricity.toLocaleString()}</span>
+                <span className="font-medium">
+                  ฿{totals.electricity.toLocaleString(undefined, INT_FORMAT)}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span>Electricity Share:</span>
-                <span className="font-medium">฿{totals.electricityShare.toLocaleString()}</span>
+                <span className="font-medium">
+                  ฿{totals.electricityShare.toLocaleString(undefined, INT_FORMAT)}
+                </span>
               </div>
             </div>
             <div className="border-t pt-2 text-lg font-bold">
               <div className="flex justify-between">
                 <span>Grand Total:</span>
                 <span className="text-blue-600 dark:text-blue-400">
-                  ฿{totals.totalAfterDeduct.toLocaleString()}
+                  ฿{totals.totalAfterDeduct.toLocaleString(undefined, INT_FORMAT)}
                 </span>
               </div>
             </div>

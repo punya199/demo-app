@@ -2,6 +2,7 @@ import { DatePicker, Input } from 'antd'
 import dayjs, { Dayjs } from 'dayjs'
 import { useCallback, useState } from 'react'
 import { AppInputNumber } from '../../components/AppInputNumber'
+import { INT_FORMAT } from './house-rent-helper'
 
 export type ICustomCellInputType = 'inputNumber' | 'monthPicker' | 'inputText'
 
@@ -122,7 +123,7 @@ export const CustomCell = (props: ICustomCellProps) => {
 
     switch (inputType) {
       case 'inputNumber':
-        return (value as number)?.toLocaleString() || '0'
+        return (value as number)?.toLocaleString(undefined, INT_FORMAT) || '0'
       case 'monthPicker':
         return dayjs(value as Dayjs).format('MM/YYYY')
       default:

@@ -13,6 +13,7 @@ import {
   IHouseRentMemberData,
 } from './house-rent-interface'
 import { useGetUserOptions } from './house-rent-service'
+import { INT_FORMAT } from './house-rent-helper'
 interface IHouseRentMemberTableFieldProps {
   value?: IHouseRentMemberData[]
   onChange?: (value: IHouseRentMemberData[]) => void
@@ -188,7 +189,7 @@ export const HouseRentMemberTableField = (props: IHouseRentMemberTableFieldProps
         dataIndex: ['electricityUnit', 'diff'],
         align: 'right',
         render: (value) => {
-          return value.toLocaleString()
+          return value.toLocaleString(undefined, INT_FORMAT)
         },
       },
       {
@@ -197,10 +198,10 @@ export const HouseRentMemberTableField = (props: IHouseRentMemberTableFieldProps
         render: (_value, record) => {
           return (
             <Typography>
-              {round(
-                record.electricityUnit.diff * (summary?.pricePerUnit || 0),
-                0
-              ).toLocaleString()}
+              {round(record.electricityUnit.diff * (summary?.pricePerUnit || 0), 0).toLocaleString(
+                undefined,
+                INT_FORMAT
+              )}
             </Typography>
           )
         },
@@ -359,14 +360,19 @@ export const HouseRentMemberTableField = (props: IHouseRentMemberTableFieldProps
             </Table.Summary.Cell>
             <Table.Summary.Cell index={1} colSpan={3} align="right">
               <Typography.Text strong>
-                ส่วนรวม {`(${totalUnit.toLocaleString()} - ${totalMemberUnit.toLocaleString()})`}
+                ส่วนรวม{' '}
+                {`(${totalUnit.toLocaleString(undefined, INT_FORMAT)} - ${totalMemberUnit.toLocaleString(undefined, INT_FORMAT)})`}
               </Typography.Text>
             </Table.Summary.Cell>
             <Table.Summary.Cell index={3} align="right">
-              <Typography.Text strong>{shareUnit.toLocaleString()}</Typography.Text>
+              <Typography.Text strong>
+                {shareUnit.toLocaleString(undefined, INT_FORMAT)}
+              </Typography.Text>
             </Table.Summary.Cell>
             <Table.Summary.Cell index={4} align="right">
-              <Typography.Text strong>{totalPrice.toLocaleString()}</Typography.Text>
+              <Typography.Text strong>
+                {totalPrice.toLocaleString(undefined, INT_FORMAT)}
+              </Typography.Text>
             </Table.Summary.Cell>
             <Table.Summary.Cell index={5}>
               <Form.Item
@@ -434,7 +440,7 @@ export const HouseRentMemberTableField = (props: IHouseRentMemberTableFieldProps
         return (
           <Flex justify="end">
             <Typography.Title level={5}>
-              {`*** ค่าไฟฟ้า ${rents?.length || '-'} เดือน ${summary?.totalPrice?.toLocaleString()} บาท / ${summary?.totalUnit?.toLocaleString()} หน่วย = ${summary?.pricePerUnit?.toLocaleString()} บาท/หน่วย`}
+              {`*** ค่าไฟฟ้า ${rents?.length || '-'} เดือน ${summary?.totalPrice?.toLocaleString(undefined, INT_FORMAT)} บาท / ${summary?.totalUnit?.toLocaleString(undefined, INT_FORMAT)} หน่วย = ${summary?.pricePerUnit?.toLocaleString()} บาท/หน่วย`}
             </Typography.Title>
           </Flex>
         )

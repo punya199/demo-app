@@ -10,6 +10,7 @@ import {
   computeVendorSpend,
   PeriodBar,
   RevenueBreakdownView,
+  isEntryInRound,
 } from './ledger-calculations'
 import { useLedgerContext } from './ledger-context'
 import { fmtFull, thbSigned, THB } from './ledger-format'
@@ -886,10 +887,7 @@ const SummaryPeriodContent = ({
   // from this tab) and carried into the saved image the same way.
   const lastRound = period === 'round' ? (manualRound ?? rounds[rounds.length - 1]) : undefined
   const lastRoundRows = useMemo(
-    () =>
-      lastRound
-        ? entries.filter((e) => e.row >= lastRound.fromRow && e.row <= lastRound.toRow)
-        : [],
+    () => (lastRound ? entries.filter((e) => isEntryInRound(e, lastRound)) : []),
     [entries, lastRound]
   )
 

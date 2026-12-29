@@ -1,5 +1,6 @@
 import { Modal } from 'antd'
 import { useMemo } from 'react'
+import { isEntryInRound } from './ledger-calculations'
 import { fmtFull, THB } from './ledger-format'
 import { ledgerColor, ledgerFont } from './ledger-tokens'
 import { LedgerEntry, LedgerRound } from './ledger-types'
@@ -15,7 +16,7 @@ interface RoundDetailModalProps {
 // itself only summarizes as a single profit number.
 export const RoundDetailModal = ({ round, entries, onClose }: RoundDetailModalProps) => {
   const rows = useMemo(
-    () => (round ? entries.filter((e) => e.row >= round.fromRow && e.row <= round.toRow) : []),
+    () => (round ? entries.filter((e) => isEntryInRound(e, round)) : []),
     [round, entries]
   )
   const periodIn = rows.reduce((a, e) => a + e.inCash + e.inBank, 0)

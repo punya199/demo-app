@@ -1,6 +1,8 @@
 // Business logic ported 1:1 from design_handoff_paojiao_ledger/design/ledger-app.dc.html
 // (Component.renderVals). See the README's "Calculations" section for the spec these
-// implement - rounds are row blocks, not date ranges; always slice by `row`.
+// implement - rounds are row blocks, not date ranges; always slice by `row`. A payment made after
+// a sale can be assigned to an earlier round, so membership comes from isEntryInRound, never from
+// fromRow/toRow directly.
 import {
   fmtDay,
   fmtFull,
@@ -61,8 +63,22 @@ export interface PeriodView {
   carry: number
 }
 
+export const isEntryInRound = (entry: LedgerEntry, round: LedgerRound) =>
+  round.rows
+    ? round.rows.includes(entry.row)
+    : entry.row >= round.fromRow && entry.row <= round.toRow
+
 const inRoundBlocks = (entries: LedgerEntry[], rounds: LedgerRound[]) =>
-  entries.filter((e) => rounds.some((r) => e.row >= r.fromRow && e.row <= r.toRow))
+  entries.filter((e) => rounds.some((r) => isEntryInRound(e, r)))
+
+// Rounds an entry dated `date` may be assigned to: only ones already closed by then, newest first.
+// An oil sale can't be moved at all - its row is what closes a round (same rule as the backend).
+export const assignableRounds = (rounds: LedgerRound[], date: string, item: string) =>
+  item === OIL_SALE_ITEM ? [] : rounds.filter((r) => r.date <= date).reverse()
+
+// What to save for the round picker: '' unless the picked round is still one of the allowed ones.
+export const roundToSave = (rounds: LedgerRound[], date: string, item: string, round?: string) =>
+  round && assignableRounds(rounds, date, item).some((r) => r.date === round) ? round : ''
 
 export const computeSummaryPeriod = (
   data: LedgerData,
@@ -73,8 +89,7 @@ export const computeSummaryPeriod = (
   // bar chart instead of always the latest. Defaults to latest when omitted.
   selectedRound?: LedgerRound
 ): PeriodView => {
-  const lastRow = data.lastRoundRow
-  const openCount = entries.filter((e) => e.row > lastRow || !e.row).length
+  const openCount = entries.length - inRoundBlocks(entries, rounds).length
 
   if (period === 'all') {
     const win = inRoundBlocks(entries, rounds)
@@ -221,7 +236,7 @@ export const computeVendorSpend = (
 
 // Matches the item text the backend uses to auto-detect a round's closing row (see
 // OIL_SALE_ITEM in ledger-sheet-parser.ts) and the fixed "sell dregs" category.
-const OIL_SALE_ITEM = 'ขาย น้ำมัน'
+export const OIL_SALE_ITEM = 'ขาย น้ำมัน'
 const DRAFF_SALE_ITEM = 'ขาย กาก'
 
 export interface RevenueBreakdownView {
@@ -241,9 +256,7 @@ export const computeOilSalesPerRound = (
   entries: LedgerEntry[]
 ): RevenueBreakdownView => {
   const bars = rounds.map((r) => {
-    const win = entries.filter(
-      (e) => e.row >= r.fromRow && e.row <= r.toRow && e.item === OIL_SALE_ITEM
-    )
+    const win = entries.filter((e) => isEntryInRound(e, r) && e.item === OIL_SALE_ITEM)
     return { v: sum(win, (e) => e.inCash + e.inBank), label: fmtDay(r.date), date: r.date }
   })
   const total = sum(bars, (b) => b.v)

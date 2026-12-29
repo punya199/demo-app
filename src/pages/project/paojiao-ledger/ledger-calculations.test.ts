@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  assignableRounds,
   computeBase,
   computeChartLayout,
   computeDraffSales,
@@ -12,6 +13,7 @@ import {
   filterEntriesByMonth,
   getItemChips,
   getMonthChips,
+  roundToSave,
 } from './ledger-calculations'
 import { LedgerData, LedgerEntry } from './ledger-types'
 
@@ -91,6 +93,51 @@ const fixture: LedgerData = {
   wages: [{ row: 5, date: '2026-01-01', amount: 100 }],
   items: ['ขาย', 'ซื้อ', 'ค่าแรง'],
 }
+
+describe('a payment assigned to an earlier round', () => {
+  // Row 5 (ค่าแรง, 200 out, dated after both rounds) was paid for round 1.
+  const assigned: LedgerData = {
+    ...fixture,
+    entries: fixture.entries.map((e) => (e.row === 5 ? { ...e, round: '2026-01-05' } : e)),
+    rounds: [
+      { date: '2026-01-05', fromRow: 1, toRow: 2, rows: [1, 2, 5], profit: 500 },
+      { date: '2026-01-10', fromRow: 3, toRow: 4, rows: [3, 4], profit: 1500 },
+    ],
+  }
+
+  it('counts it in that round and no longer as an open entry', () => {
+    const base = computeBase(assigned)
+    const first = computeSummaryPeriod(assigned, base.entries, base.rounds, 'round', base.rounds[0])
+    expect(first.periodIn).toBe(1000)
+    expect(first.periodOut).toBe(500) // 300 + the later 200
+    expect(first.periodProfit).toBe(500)
+
+    const all = computeSummaryPeriod(assigned, base.entries, base.rounds, 'all')
+    expect(all.periodOut).toBe(1000)
+    expect(all.periodNote).toBe('')
+  })
+
+  it('falls back to the row block when the backend sends no rows list', () => {
+    const base = computeBase(fixture)
+    const view = computeSummaryPeriod(fixture, base.entries, base.rounds, 'all')
+    expect(view.periodNote).toContain('อีก 1 รายการ')
+  })
+
+  it('offers only rounds closed by the entry date, newest first, and none for an oil sale', () => {
+    const { rounds } = assigned
+    expect(assignableRounds(rounds, '2026-01-09', 'ซื้อ').map((r) => r.date)).toEqual([
+      '2026-01-05',
+    ])
+    expect(assignableRounds(rounds, '2026-01-10', 'ซื้อ').map((r) => r.date)).toEqual([
+      '2026-01-10',
+      '2026-01-05',
+    ])
+    expect(assignableRounds(rounds, '2026-01-20', 'ขาย น้ำมัน')).toEqual([])
+    expect(roundToSave(rounds, '2026-01-20', 'ซื้อ', '2026-01-05')).toBe('2026-01-05')
+    expect(roundToSave(rounds, '2026-01-04', 'ซื้อ', '2026-01-05')).toBe('') // date moved before it
+    expect(roundToSave(rounds, '2026-01-20', 'ขาย น้ำมัน', '2026-01-05')).toBe('')
+  })
+})
 
 describe('computeBase', () => {
   it('derives cash, bank, days run, and total profit', () => {

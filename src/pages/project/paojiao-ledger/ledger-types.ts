@@ -10,6 +10,9 @@ export interface LedgerEntry {
   outCash: number
   outBank: number
   note: string
+  // Close date of an earlier round this payment counts toward; '' = the round its row is in.
+  // Missing from a backend deployed before this field existed.
+  round?: string
   rev?: string // backend's fingerprint of the row, sent back on edit/delete to catch stale rows
 }
 
@@ -17,6 +20,9 @@ export interface LedgerRound {
   date: string
   fromRow: number
   toRow: number
+  // Every entry row counted in this round, including payments assigned to it from later rows.
+  // Missing from a backend deployed before round assignment existed - fall back to fromRow-toRow.
+  rows?: number[]
   profit: number
 }
 

@@ -3,10 +3,12 @@ import dayjs from 'dayjs'
 import { CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { MdFilterAltOff } from 'react-icons/md'
 import {
+  assignableRounds,
   filterEntriesByItems,
   filterEntriesByMonth,
   getItemChips,
   getMonthChips,
+  roundToSave,
 } from './ledger-calculations'
 import { useLedgerContext } from './ledger-context'
 import { EditEntryFormValues, EditEntryModal } from './EditEntryModal'
@@ -14,6 +16,7 @@ import { fmtFull, THB } from './ledger-format'
 import { LedgerDatePicker } from './LedgerDatePicker'
 import { LedgerItemEditorModal } from './LedgerItemEditorModal'
 import { LedgerItemSelect } from './LedgerItemSelect'
+import { LedgerRoundSelect, LedgerRoundTag } from './LedgerRoundSelect'
 import { RoundCelebration } from './RoundCelebration'
 import {
   ledgerErrorMessage,
@@ -87,6 +90,7 @@ const PageLedgerEntries = () => {
     outBank: '',
   })
   const [fNote, setFNote] = useState('')
+  const [fRound, setFRound] = useState('')
   const [month, setMonth] = useState('all')
   const [itemFilter, setItemFilter] = useState<Set<string>>(new Set())
   const [page, setPage] = useState(1)
@@ -144,6 +148,7 @@ const PageLedgerEntries = () => {
   // Totals cover everything that matches the filters, not just the page on screen.
   const visibleIn = filtered.reduce((a, e) => a + e.inCash + e.inBank, 0)
   const visibleOut = filtered.reduce((a, e) => a + e.outCash + e.outBank, 0)
+  const addFormRounds = assignableRounds(base.rounds, fDate, fItem)
 
   const handleSubmit = () => {
     const inCash = parseFloat(fAmounts.inCash) || 0
@@ -156,11 +161,13 @@ const PageLedgerEntries = () => {
       message.warning('ใส่วันที่และจำนวนเงินอย่างน้อย 1 ช่องก่อน')
       return
     }
-    const entry = { date: fDate, item: fItem, inCash, inBank, outCash, outBank, note: fNote }
+    const round = roundToSave(base.rounds, fDate, fItem, fRound)
+    const entry = { date: fDate, item: fItem, inCash, inBank, outCash, outBank, note: fNote, round }
     addLedgerEntry.mutate(entry, {
       onSuccess: () => {
         setFAmounts({ inCash: '', inBank: '', outCash: '', outBank: '' })
         setFNote('')
+        setFRound('')
         setPage(1)
         message.success(`บันทึกแล้ว · ${THB(total)} บาท`)
       },
@@ -179,6 +186,7 @@ const PageLedgerEntries = () => {
       outCash: values.outCash || 0,
       outBank: values.outBank || 0,
       note: values.note,
+      round: values.round,
     }
     const total = entry.inCash + entry.inBank + entry.outCash + entry.outBank
     editLedgerEntry.mutate(
@@ -253,9 +261,9 @@ const PageLedgerEntries = () => {
             // the note input's own intrinsic min-content width, which pushed it (and its label)
             // past the card's right edge at narrower viewport widths instead of shrinking to fit.
             // Same class of overflow bug as the summary line chart (see LineChartCard). Below
-            // 550px there isn't room for all three plus a usable note field, so this stacks to
-            // 2 columns there (see the @media rule below) instead of squeezing indefinitely.
-            gridTemplateColumns: '116px 145px minmax(0, 1fr)',
+            // 680px there isn't room for the three fixed fields plus a usable note field, so this
+            // stacks to 2 columns there (see the @media rule below) instead of squeezing indefinitely.
+            gridTemplateColumns: '116px 145px 170px minmax(0, 1fr)',
             gap: 14,
           }}
         >
@@ -268,6 +276,14 @@ const PageLedgerEntries = () => {
               items={data.items}
               onChange={setFItem}
               onManageClick={() => setManagingItems(true)}
+            />
+          </LedgerField>
+          <LedgerField label="นับในรอบ">
+            <LedgerRoundSelect
+              rounds={addFormRounds}
+              value={fRound}
+              onChange={setFRound}
+              disabled={addFormRounds.length === 0}
             />
           </LedgerField>
           <LedgerField label="หมายเหตุ" style={{ minWidth: 0 }}>
@@ -471,6 +487,11 @@ const PageLedgerEntries = () => {
                   style={{ fontSize: 13, color: ledgerColor.textFaint, ...truncateStyle }}
                   title={e.note}
                 >
+                  {e.round && (
+                    <span style={{ marginRight: 6 }}>
+                      <LedgerRoundTag round={e.round} />
+                    </span>
+                  )}
                   {e.note}
                 </span>
                 <div style={{ textAlign: 'center' }}>
@@ -583,6 +604,11 @@ const PageLedgerEntries = () => {
                       {fmtFull(e.date)}
                     </span>
                     {e.item}
+                    {e.round && (
+                      <span style={{ marginLeft: 6 }}>
+                        <LedgerRoundTag round={e.round} />
+                      </span>
+                    )}
                   </span>
                   <button
                     type="button"
@@ -654,7 +680,7 @@ const PageLedgerEntries = () => {
       </ConfigProvider>
 
       <style>{`
-        @media (max-width: 550px) {
+        @media (max-width: 680px) {
           .paojiao-ledger-add-grid {
             grid-template-columns: 1fr 1fr !important;
           }
@@ -689,6 +715,7 @@ const PageLedgerEntries = () => {
         open={editingEntry !== null}
         entry={editingEntry}
         items={data.items}
+        rounds={base.rounds}
         onSave={handleEditSave}
         onClose={() => setEditingEntry(null)}
         onManageItems={() => setManagingItems(true)}

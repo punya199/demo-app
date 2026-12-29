@@ -1,9 +1,11 @@
 import { Button, Form, Input, message, Modal, Popconfirm } from 'antd'
 import { useEffect } from 'react'
 import { AppInputNumber } from '../../../components/AppInputNumber'
+import { assignableRounds, roundToSave } from './ledger-calculations'
 import { LedgerDatePicker } from './LedgerDatePicker'
 import { LedgerItemSelect } from './LedgerItemSelect'
-import { LedgerEntry } from './ledger-types'
+import { LedgerRoundSelect } from './LedgerRoundSelect'
+import { LedgerEntry, LedgerRound } from './ledger-types'
 
 export interface EditEntryFormValues {
   date: string
@@ -13,12 +15,14 @@ export interface EditEntryFormValues {
   outCash?: number
   outBank?: number
   note: string
+  round: string
 }
 
 interface EditEntryModalProps {
   open: boolean
   entry: LedgerEntry | null
   items: string[]
+  rounds: LedgerRound[]
   onSave: (row: number, values: EditEntryFormValues) => void
   onClose: () => void
   onManageItems: () => void
@@ -42,6 +46,7 @@ export const EditEntryModal = ({
   open,
   entry,
   items,
+  rounds,
   onSave,
   onClose,
   onManageItems,
@@ -49,6 +54,8 @@ export const EditEntryModal = ({
   onDelete,
 }: EditEntryModalProps) => {
   const [form] = Form.useForm<EditEntryFormValues>()
+  const date = Form.useWatch('date', form) ?? ''
+  const item = Form.useWatch('item', form) ?? ''
 
   useEffect(() => {
     if (open && entry) {
@@ -60,6 +67,7 @@ export const EditEntryModal = ({
         outCash: entry.outCash || undefined,
         outBank: entry.outBank || undefined,
         note: entry.note,
+        round: entry.round ?? '',
       })
     }
   }, [form, entry, open])
@@ -74,7 +82,10 @@ export const EditEntryModal = ({
       message.warning('ใส่จำนวนเงินอย่างน้อย 1 ช่อง')
       return
     }
-    onSave(entry.row, values)
+    onSave(entry.row, {
+      ...values,
+      round: roundToSave(rounds, values.date, values.item, values.round),
+    })
     onClose()
   }
 
@@ -151,6 +162,19 @@ export const EditEntryModal = ({
 
         <Form.Item name="note" label="หมายเหตุ">
           <Input placeholder="ไม่ใส่ก็ได้" />
+        </Form.Item>
+
+        {/* For a bill paid after the sale it belongs to - counts this toward that earlier round
+            instead of the round its date falls in. */}
+        <Form.Item
+          name="round"
+          label="นับในรอบ"
+          extra="เลือกเมื่อจ่ายค่าของรอบก่อนหน้า หลังขายน้ำมันไปแล้ว"
+        >
+          <LedgerRoundSelect
+            rounds={assignableRounds(rounds, date, item)}
+            disabled={assignableRounds(rounds, date, item).length === 0}
+          />
         </Form.Item>
       </Form>
     </Modal>

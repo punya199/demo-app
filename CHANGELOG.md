@@ -1,3 +1,10 @@
+# [1.99.0](https://github.com/punya199/demo-app/compare/v1.98.1...v1.99.0) (2026-12-29)
+
+
+### New
+
+* pick an earlier oil-sale round for a late payment ([086ad95](https://github.com/punya199/demo-app/commit/086ad95465bfd5ab0bddd7be329311b5444c8a7e))
+
 ## [1.98.1](https://github.com/punya199/demo-app/compare/v1.98.0...v1.98.1) (2026-12-24)
 
 
